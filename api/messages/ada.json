@@ -225,7 +225,19 @@
     "delete_confirm": "",
     "deleted": "",
     "later_this_week": "",
-    "same_part": ""
+    "same_part": "",
+    "add_part": "",
+    "extra_title": "",
+    "extra_title_ph": "",
+    "extra_name": "",
+    "extra_minutes": "",
+    "extra_hint": "",
+    "extra_add": "",
+    "min": "",
+    "minutes_for": "",
+    "remove_part": "",
+    "remove_named": "",
+    "workbook_resets": ""
   },
   "check": {
     "student_and_assistant": "",

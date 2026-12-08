@@ -220,7 +220,7 @@ export function eventWeeks(events: EventPeriod[]): Map<string, string> {
   return out;
 }
 
-function meetingDayOffset(settings: Map<string, string>): number {
+export function meetingDayOffset(settings: Map<string, string>): number {
   const i = WEEKDAYS.indexOf(setting(settings, "midweek_day", "Wednesday"));
   return i >= 0 ? i : 2;
 }

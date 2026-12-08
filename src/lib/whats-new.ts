@@ -7,6 +7,20 @@ export type News = { id: number; date: string; en: NewsText; ada?: NewsText };
 
 export const NEWS: News[] = [
   {
+    id: 3, date: "2026-12-08",
+    en: {
+      title: "A simpler, Mac-style app with fairer suggestions",
+      items: [
+        "The menu is down to four: Schedule, People, Send & print and Settings. Tap the app name to go Home. Pages that belong together are one tap apart along the top.",
+        "The app looks like a Mac app. A sun and moon button at the top switches between light and dark. On a Mac, open it in Safari and choose File, then Add to Dock.",
+        "Home shows the next meeting in a smaller card, then one short list: what needs doing and the next few meetings.",
+        "Edit a week has no more Create new or Edit saved. Pick the week with the arrows: a saved week opens for editing, and a new one starts empty. Suggest is in the bottom bar next to Save.",
+        "Suggest gives parts to whoever has had the fewest in the last two months, avoids parts two weeks running, rotates assistants, and says why it chose each person.",
+        "On People you can set the most parts a month for someone. Suggest keeps to it, and the schedule warns if it's passed.",
+      ],
+    },
+  },
+  {
     id: 2, date: "2026-12-08",
     en: {
       title: "Living as Christians: extra parts and times",

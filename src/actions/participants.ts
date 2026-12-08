@@ -1,6 +1,6 @@
 "use server";
 import { getTranslations } from "next-intl/server";
-import { attempt, convertOn, logChange, needId, ok, Refusal, strings } from "@/lib/action";
+import { attempt, convertOn, logChange, needId, ok, Refusal, setSetting, strings } from "@/lib/action";
 import { requireSignIn } from "@/lib/auth";
 import { CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
 import { addDays, isISODate, today } from "@/lib/dates";
@@ -61,6 +61,24 @@ export async function setSuspension(id: number, suspended: boolean, until: strin
     await logChange(t(suspended ? "log.suspension_set" : "log.suspension_lifted"),
       `id ${id}${until && suspended ? ` ${t("log.until", { date: until })}` : ""}`);
     return ok(t(suspended ? "people.suspension_saved" : "people.suspension_lifted"));
+  });
+}
+
+/** The most parts a month Suggest should give this person; 0 or blank removes the limit. Kept as one JSON setting
+ * (person id → number), so no new column is needed. */
+export async function setMonthlyLimit(id: number, limit: number | null) {
+  return attempt(async () => {
+    const t = await getTranslations();
+    await needId(id);
+    const n = limit === null ? 0 : Math.round(Number(limit));
+    if (!Number.isFinite(n) || n < 0 || n > 20) throw new Refusal(t("people.limit_bad"));
+    const row = await prisma.settings.findUnique({ where: { key: "monthly_limits" } });
+    let all: Record<string, number> = {};
+    try { all = JSON.parse(row?.value || "{}") as Record<string, number>; } catch { all = {}; }
+    if (n) all[String(id)] = n; else delete all[String(id)];
+    await setSetting("monthly_limits", JSON.stringify(all));
+    await logChange(t("log.limit"), `id ${id}: ${n || "-"}`);
+    return ok(n ? t("people.limit_saved", { count: n }) : t("people.limit_removed"));
   });
 }
 

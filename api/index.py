@@ -330,8 +330,10 @@ def op_suggest(q):
     taken = {i: (_int(p.get("sid")), _int(p.get("aid")))
              for i, p in enumerate(q["picks"]) if _int(p.get("sid")) is not None}
     away, suspended = _context(meeting_date, students)
-    picks = suggest_assignments(slots, students, away | suspended, meeting_date, skip=taken)
-    return {"picks": {str(i): [v[0], v[1]] for i, v in picks.items() if v is not None}}
+    reasons = {}
+    picks = suggest_assignments(slots, students, away | suspended, meeting_date, skip=taken, reasons=reasons)
+    return {"picks": {str(i): [v[0], v[1]] for i, v in picks.items() if v is not None},
+            "reasons": {str(i): text for i, text in reasons.items()}}
 
 
 def op_save(q):

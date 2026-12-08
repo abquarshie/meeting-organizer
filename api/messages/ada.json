@@ -22,7 +22,11 @@
     "more": "",
     "sign_out": "",
     "signed_in": "",
-    "main": ""
+    "main": "",
+    "schedule_group": "",
+    "send_print": "",
+    "to_light": "",
+    "to_dark": ""
   },
   "lang": {
     "app": "",
@@ -75,9 +79,6 @@
     "again": ""
   },
   "home": {
-    "good_morning": "",
-    "good_afternoon": "",
-    "good_evening": "",
     "next_meeting": "",
     "slots_open_one": "",
     "slots_open_many": "",
@@ -97,42 +98,28 @@
     "create_week": "",
     "create_schedule": "",
     "upload_workbook": "",
-    "stat_not_created": "",
-    "stat_not_created_sub": "",
-    "stat_open": "",
-    "stat_open_sub": "",
-    "stat_open_sub_weeks": "",
-    "stat_active": "",
-    "stat_active_sub": "",
-    "stat_away": "",
-    "stat_away_sub": "",
-    "attention": "",
-    "todo_people": "",
-    "todo_congregation": "",
-    "todo_workbook": "",
-    "todo_s89": "",
-    "todo_s140": "",
     "todo_week": "",
     "todo_no_backup": "",
     "todo_old_backup": "",
     "todo_remind": "",
     "person": "",
     "people": "",
-    "coming_up": "",
     "to_create": "",
-    "open_count": ""
+    "open_count": "",
+    "setup_people": "",
+    "setup_congregation": "",
+    "setup_workbook": "",
+    "setup_s89": "",
+    "setup_s140": "",
+    "setup_left": "",
+    "up_next": "",
+    "whole_month": ""
   },
   "month": {
     "title": "",
     "sub": "",
     "pick": "",
     "print": "",
-    "stat_meetings": "",
-    "stat_open": "",
-    "stat_open_sub_left": "",
-    "stat_open_sub_done": "",
-    "stat_not_created": "",
-    "stat_not_created_sub": "",
     "col_date": "",
     "col_meeting": "",
     "col_filled": "",
@@ -153,7 +140,11 @@
     "gone": "",
     "aux_col": "",
     "group_ph": "",
-    "until": ""
+    "until": "",
+    "pill_meetings": "",
+    "pill_open": "",
+    "pill_all_filled": "",
+    "pill_not_created": ""
   },
   "event": {
     "any_day": "",
@@ -168,17 +159,11 @@
   "sched": {
     "title": "",
     "sub": "",
-    "mode": "",
-    "create_new": "",
-    "edit_saved": "",
-    "saved_schedule": "",
-    "no_saved": "",
     "meeting_date": "",
     "in_other_language": "",
     "event_week": "",
     "event_undo": "",
     "no_people": "",
-    "already_saved": "",
     "no_workbook_week": "",
     "workbook_differs": "",
     "use_workbook": "",
@@ -209,8 +194,6 @@
     "category": "",
     "gone": "",
     "this_person": "",
-    "checks": "",
-    "blocked": "",
     "progress": "",
     "all_filled": "",
     "save": "",
@@ -237,7 +220,19 @@
     "minutes_for": "",
     "remove_part": "",
     "remove_named": "",
-    "workbook_resets": ""
+    "workbook_resets": "",
+    "prev_week": "",
+    "next_week": "",
+    "badge_saved": "",
+    "badge_new": "",
+    "workbook_parts": "",
+    "standard_short": "",
+    "not_used": "",
+    "details_aux": "",
+    "details_hint": "",
+    "to_fix": "",
+    "warnings": "",
+    "suggested_why": ""
   },
   "check": {
     "student_and_assistant": "",
@@ -247,7 +242,8 @@
     "too_soon": "",
     "also_has": "",
     "whole_number": "",
-    "part_number": ""
+    "part_number": "",
+    "over_limit": ""
   },
   "rot": {
     "resting": "",
@@ -358,9 +354,6 @@
   "people": {
     "title": "",
     "sub": "",
-    "tab_add": "",
-    "tab_edit": "",
-    "tab_list": "",
     "full_name": "",
     "category": "",
     "group": "",
@@ -426,7 +419,19 @@
     "not_found": "",
     "deleted": "",
     "inactive_suffix": "",
-    "clash_line": ""
+    "clash_line": "",
+    "add_person": "",
+    "all_people": "",
+    "their_parts": "",
+    "limit_title": "",
+    "limit_title_set": "",
+    "limit_hint": "",
+    "limit_label": "",
+    "limit_none": "",
+    "limit_save": "",
+    "limit_bad": "",
+    "limit_saved": "",
+    "limit_removed": ""
   },
   "wb": {
     "title": "",
@@ -605,7 +610,8 @@
     "until": "",
     "days": "",
     "language_changed": "",
-    "form_removed": ""
+    "form_removed": "",
+    "limit": ""
   },
   "err": {
     "page_title": "",
@@ -800,5 +806,15 @@
     "talk": "Munyu Tumi",
     "opening": "Munyu Nɛ A Kɛ Ma Bli Kpe ɔ Nya",
     "closing": "Munyu Nɛ A Kɛ Maa Mwɔ Kpe ɔ Nya"
+  },
+  "why": {
+    "count": "",
+    "last_role": "",
+    "never_role": "",
+    "near": "",
+    "rest": "",
+    "over_limit": "",
+    "assisted": "",
+    "never_assisted": ""
   }
 }

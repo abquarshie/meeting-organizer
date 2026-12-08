@@ -107,7 +107,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </div>
         )}
         <div className="card grid gap-3">
-          <h2 className="section-title mb-0">{t("rep.history")}</h2>
+          <h2 className="section-title mb-0" id="history">{t("rep.history")}</h2>
           <PersonPick people={people.map((p) => ({ id: p.id, name: p.name }))} value={personId} />
           {!history.length ? <div className="empty">{t("rep.no_history")}</div> : (
             <div className="table-wrap max-h-[60vh] overflow-y-auto">

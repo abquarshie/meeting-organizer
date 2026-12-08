@@ -159,3 +159,34 @@ def test_the_wsgi_app_answers_like_the_handler(call, people):
     setup_testing_defaults(environ)
     body = b"".join(api.app(environ, lambda status, headers: seen.update(status=status)))
     assert seen["status"] == "200 OK" and json.loads(body)["slots"]
+
+
+def test_a_living_part_is_added_for_one_week_and_its_time_changed(call, people):
+    """A part that isn't in the workbook goes before the Bible Study for one week, and a
+    Living part's minutes can change; neither counts as a difference from the workbook."""
+    editor = call("editor", "POST", {"date": "2026-11-04"})[2]
+    slots = [s for s in editor["slots"] if s["hall"] == "main_hall" and s["role"] != "Aux Classroom Counselor"]
+    at = next(i for i, s in enumerate(slots) if s["role"] == "Bible Study Conductor")
+    extra = {**slots[at], "title": "Local Needs", "role": "Living Part", "minutes": 10}
+    slots = slots[:at] + [extra] + [{**s, "part_no": s["part_no"] + 1 if s["part_no"] else None} for s in slots[at:]]
+    slots[at - 1] = {**slots[at - 1], "minutes": 5}
+
+    status, _, editor, _ = call("editor", "POST", {"date": "2026-11-04", "slots": slots, "aux": False})
+    assert status == 200, editor
+    living = [(s["part_no"], s["title"], s["minutes"]) for s in editor["slots"] if s["section"] == "Living"]
+    assert living[:3] == [(7, "Living Part", 5), (8, "Local Needs", 10), (9, "Congregation Bible Study", 30)]
+    i = next(k for k, s in enumerate(editor["slots"]) if s["title"] == "Local Needs")
+    assert editor["custom"][i] and not editor["custom"][i - 1]
+    assert editor["options"][i]["ids"]                       # someone can take it
+
+    picks = [dict(p) for p in editor["picks"]]
+    picks[i] = {"sid": editor["options"][i]["ids"][0], "aid": None}
+    assert call("save", "POST", {"date": "2026-11-04", "slots": editor["slots"], "picks": picks,
+                                 "aux": False, "meta": {}})[0] == 200
+
+    editor = call("editor", "POST", {"date": "2026-11-04"})[2]
+    assert [(s["title"], s["minutes"]) for s in editor["slots"] if s["section"] == "Living"][:2] == [
+        ("Living Part", 5), ("Local Needs", 10)]
+    assert editor["picks"][i]["sid"] == picks[i]["sid"]
+    status, _, text, _ = call("message_text", week="2026-11-04", lang="English")
+    assert "Local Needs" in text["text"]

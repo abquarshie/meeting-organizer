@@ -225,7 +225,19 @@
     "delete_confirm": "The {meeting} on {date} and everyone assigned to it will be removed. Undo on this page can bring it back.",
     "deleted": "Schedule deleted. Undo on this page can bring it back.",
     "later_this_week": "later this week",
-    "same_part": "{when}, this same part"
+    "same_part": "{when}, this same part",
+    "add_part": "Add a part",
+    "extra_title": "A part for this week only",
+    "extra_title_ph": "Title, e.g. Local Needs",
+    "extra_name": "Title of the part",
+    "extra_minutes": "Minutes",
+    "extra_hint": "It goes before the Congregation Bible Study, numbered in its place. It isn’t added to the workbook.",
+    "extra_add": "Add part",
+    "min": "min",
+    "minutes_for": "Minutes for {part}",
+    "remove_part": "Remove this part",
+    "remove_named": "Remove {part}",
+    "workbook_resets": "Switching the workbook week, or ticking this box again, goes back to the workbook’s parts and times: parts added for this week and changed times are dropped."
   },
   "check": {
     "student_and_assistant": "{name} is both student and assistant on “{part}”.",

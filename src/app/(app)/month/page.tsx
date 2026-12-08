@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { MarkEventWeek } from "@/components/MarkEventWeek";
 import { Icon } from "@/components/icons";
-import { Bar, Note, PageHead, Stat } from "@/components/ui";
+import { Bar, Note, PageHead, Pill } from "@/components/ui";
 import { MAIN_HALL, MIDWEEK } from "@/lib/constants";
 import {
   eventFor, fillCounts, getEvents, getMeetingList, getMetas, getRows, getSettings, getWorkbook, key, meetingRows,
@@ -45,7 +45,7 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
     lines.push({
       date: mt.date, pct: Math.round((100 * c.filled) / Math.max(c.needed, 1)), open: c.needed - c.filled,
       aux: r.some((x) => x.hall !== MAIN_HALL) ? t("common.yes") : "", heading: meta?.heading ?? "",
-      href: `/schedule?${new URLSearchParams({ date: mt.date, type: mt.type, mode: "edit" })}`,
+      href: `/schedule?${new URLSearchParams({ date: mt.date, type: mt.type })}`,
     });
   }
   const toCreate: { date: string; label: string }[] = [];
@@ -79,10 +79,10 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
         </div>
       </PageHead>
       <div className="stack">
-        <div className="grid grid-cols-3 gap-2.5 md:gap-4">
-          <Stat label={t("month.stat_meetings")} value={lines.filter((l) => l.pct !== null).length} icon="calendar" sub={monthLabel(month, W)} />
-          <Stat label={t("month.stat_open")} value={totalOpen} icon="clock" tone={totalOpen ? "warn" : "ok"} sub={totalOpen ? t("month.stat_open_sub_left") : t("month.stat_open_sub_done")} />
-          <Stat label={t("month.stat_not_created")} value={toCreate.length} icon="add" tone={toCreate.length ? "warn" : undefined} sub={t("month.stat_not_created_sub")} />
+        <div className="flex flex-wrap gap-2">
+          <Pill>{t("month.pill_meetings", { count: lines.filter((l) => l.pct !== null).length })}</Pill>
+          <Pill tone={totalOpen ? "warn" : "ok"}>{totalOpen ? t("month.pill_open", { count: totalOpen }) : t("month.pill_all_filled")}</Pill>
+          {toCreate.length ? <Pill tone="warn">{t("month.pill_not_created", { count: toCreate.length })}</Pill> : null}
         </div>
         {lines.length ? (
           <div className="card">

@@ -9,7 +9,7 @@ import { Bar, Note } from "@/components/ui";
 import { useAct } from "@/components/useAct";
 import { CATEGORIES, MIDWEEK, SECTION_COLORS } from "@/lib/constants";
 import { dateWords } from "@/lib/dateWords";
-import { fmtDate } from "@/lib/dates";
+import { addDays, fmtDate } from "@/lib/dates";
 import { categoryLabel, sectionLabel } from "@/lib/labels";
 
 type Slot = {
@@ -49,9 +49,7 @@ function sameFamily(people: Record<string, PersonInfo>, a: number | null, b: num
   return Boolean(fa) && fa === people[b]?.family;
 }
 
-export function Editor({ date, mode, saved }: {
-  date: string; mode: "new" | "edit"; saved: { date: string; type: string }[];
-}) {
+export function Editor({ date }: { date: string }) {
   const type = MIDWEEK;
   const t = useTranslations();
   const locale = useLocale();
@@ -61,6 +59,8 @@ export function Editor({ date, mode, saved }: {
   const [data, setData] = useState<EditorData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picks, setPicks] = useState<Pick[]>([]);
+  // why Suggest chose each person, shown under the slot while that person is still picked
+  const [why, setWhy] = useState<Record<number, { sid: number | null; text: string }>>({});
   const [meta, setMeta] = useState<Meta | null>(null);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [categories, setCategories] = useState<Record<number, string>>({});
@@ -70,10 +70,8 @@ export function Editor({ date, mode, saved }: {
   const edited = useRef(false); // a part added or removed, or a time changed: keep this parts list across reloads
   const [adding, setAdding] = useState<null | { title: string; minutes: string }>(null);
 
-  const go = (d: string, m = mode) => {
-    const q = new URLSearchParams({ date: d, type });
-    if (m === "edit") q.set("mode", "edit");
-    router.replace(`/schedule?${q.toString()}`);
+  const go = (d: string) => {
+    router.replace(`/schedule?${new URLSearchParams({ date: d, type }).toString()}`);
   };
 
   const load = useCallback(async (next: Choices, carry?: { slots: Slot[]; picks: Pick[] }) => {
@@ -86,6 +84,7 @@ export function Editor({ date, mode, saved }: {
       p = r.slots.map((s, i) => old.get(slotKey(s)) ?? r.picks[i]);
     }
     setData(r);
+    setWhy({});
     setPicks(p);
     setMeta((m) => (carry && m ? { ...r.meta, ...m } : r.meta));
     setIssues(r.issues);
@@ -168,29 +167,19 @@ export function Editor({ date, mode, saved }: {
     return m;
   }, [issues]);
 
+  // one way in: pick the week; a saved one opens for editing, otherwise it is a new one
   const header = (
-    <div className="card mb-4 grid gap-3">
-      <div className="seg w-fit" role="group" aria-label={t("sched.mode")}>
-        <button type="button" aria-pressed={mode === "new"} onClick={() => go(date, "new")}>{t("sched.create_new")}</button>
-        <button type="button" aria-pressed={mode === "edit"} onClick={() => go(saved[0]?.date ?? date, "edit")}>{t("sched.edit_saved")}</button>
+    <div className="card mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="flex items-center gap-1.5">
+        <button type="button" className="btn small" aria-label={t("sched.prev_week")} onClick={() => go(addDays(date, -7))}><Icon name="back" /></button>
+        <input className="input w-auto!" type="date" aria-label={t("sched.meeting_date")} value={date}
+          onChange={(e) => e.target.value && go(e.target.value)} />
+        <button type="button" className="btn small" aria-label={t("sched.next_week")} onClick={() => go(addDays(date, 7))}><Icon name="chevron" /></button>
       </div>
-      {mode === "edit" ? (
-        saved.length ? (
-          <label className="field"><span>{t("sched.saved_schedule")}</span>
-            <select className="input" value={date} onChange={(e) => go(e.target.value)}>
-              {!saved.some((m) => m.date === date) ? <option value={date}>{fmtDate(date, W)}</option> : null}
-              {saved.map((m) => <option key={m.date} value={m.date}>{fmtDate(m.date, W)}</option>)}
-            </select>
-          </label>
-        ) : <Note>{t("sched.no_saved")}</Note>
-      ) : (
-        <label className="field max-w-xs"><span>{t("sched.meeting_date")}</span>
-          <input className="input" type="date" value={date} onChange={(e) => e.target.value && go(e.target.value)} />
-        </label>
-      )}
       {data ? (
-        <div className="text-sm text-muted">
-          <b className="text-ink">{data.weekLabel}</b>{data.relative ? ` · ${data.relative}` : ""}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <b className="text-ink">{data.weekLabel}</b>{data.relative ? <span>{data.relative}</span> : null}
+          {!data.event ? <span className={`pill ${data.saved ? "ok" : "neutral"}`}>{data.saved ? t("sched.badge_saved") : t("sched.badge_new")}</span> : null}
         </div>
       ) : null}
     </div>
@@ -226,9 +215,10 @@ export function Editor({ date, mode, saved }: {
   const warnings = issues.filter((x) => x.level === "warning");
 
   const suggest = () => act(async () => {
-    const r = await py<{ picks: Record<string, [number | null, number | null]> }>("suggest", { date, type, slots, picks });
+    const r = await py<{ picks: Record<string, [number | null, number | null]>; reasons?: Record<string, string> }>("suggest", { date, type, slots, picks });
     if (!r.ok) return r;
     touched.current = true;
+    setWhy(Object.fromEntries(Object.entries(r.reasons ?? {}).map(([k, text]) => [Number(k), { sid: r.picks[k]?.[0] ?? null, text }])));
     setPicks((ps) => ps.map((p, i) => {
       const s = r.picks[String(i)];
       if (!s || p.sid !== null) return p;
@@ -277,7 +267,9 @@ export function Editor({ date, mode, saved }: {
         ) : null}
       </span>
     ) : data.slotLabels[i];
-    const notes = (issuesAt.get(i) ?? []).map((x, k) => <div key={k} className={`slot-issue ${x.level}`}>⚠ {x.text}</div>);
+    const reason = why[i] && why[i].sid !== null && why[i].sid === p.sid
+      ? <div className="slot-why">{t("sched.suggested_why", { why: why[i].text })}</div> : null;
+    const notes = <>{reason}{(issuesAt.get(i) ?? []).map((x, k) => <div key={k} className={`slot-issue ${x.level}`}>⚠ {x.text}</div>)}</>;
     return (
       <div className="slot" key={i}>
         {s.needs_assistant ? (
@@ -352,9 +344,9 @@ export function Editor({ date, mode, saved }: {
     <>
       {header}
       <div className="stack">
-        {mode === "new" && data.saved ? <Note>{t("sched.already_saved")}</Note> : null}
-
-        <div className="card grid gap-3">
+        <details className="card" open={!wbk || !wbk.matched || wbk.differs || !wbk.week || wbk.gaps.length > 0}>
+          <summary>{t("sched.workbook_parts")}{wbk?.week ? ` · ${wbk.week}` : wbk ? "" : ` · ${t("sched.standard_short")}`}{wbk && !wbk.use ? ` · ${t("sched.not_used")}` : ""}</summary>
+          <div className="grid gap-3">
             {wbk ? (
               <>
                 {!wbk.matched ? <Note tone="warn">{t("sched.no_workbook_week", { date: fmtDate(date, W) })}</Note> : null}
@@ -387,6 +379,20 @@ export function Editor({ date, mode, saved }: {
                 ) : null}
               </>
             ) : <div className="caption mt-0">{t("sched.standard_list")}</div>}
+          </div>
+        </details>
+
+        {data.unavailable.length ? (
+          <details className="text-sm">
+            <summary className="cursor-pointer font-semibold text-muted">{t("sched.unavailable", { count: data.unavailable.length })}</summary>
+            <div className="mt-1">{data.unavailable.join(", ")}</div>
+            <div className="caption">{t("sched.unavailable_hint")}</div>
+          </details>
+        ) : null}
+
+        <details className="card">
+          <summary>{data.aux ? t("sched.details_aux") : t("sched.details")}</summary>
+          <div className="mb-3 grid gap-3">
             <label className="check">
               <input type="checkbox" checked={data.aux} onChange={(e) => change({ aux: e.target.checked })} />
               {t("sched.aux")}
@@ -397,23 +403,7 @@ export function Editor({ date, mode, saved }: {
               </label>
             ) : null}
           </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {data.unavailable.length ? (
-            <details className="text-sm">
-              <summary className="cursor-pointer font-semibold text-muted">{t("sched.unavailable", { count: data.unavailable.length })}</summary>
-              <div className="mt-1">{data.unavailable.join(", ")}</div>
-              <div className="caption">{t("sched.unavailable_hint")}</div>
-            </details>
-          ) : <span />}
-          <button type="button" className="btn" onClick={suggest} disabled={busy}
-            title={t("sched.suggest_hint")}>
-            <Icon name="sparkle" /> {t("sched.suggest")}
-          </button>
-        </div>
-
-        <details className="card">
-          <summary>{t("sched.details")}</summary>
+          <div className="caption mt-0 mb-3">{t("sched.details_hint")}</div>
           <div className="row2">
             {([["heading", "sched.heading"], ["book", "sched.bible_reading"], ["opening_song", "sched.opening_song"],
               ["middle_song", "sched.middle_song"], ["closing_song", "sched.closing_song"]] as const).map(([k, l]) => (
@@ -463,21 +453,28 @@ export function Editor({ date, mode, saved }: {
           );
         })}
 
-        {issues.length ? (
-          <div className="card grid gap-2">
-            <div className="font-semibold">{t("sched.checks", { count: issues.length })}</div>
-            {errors.map((x, k) => <Note key={`e${k}`} tone="error">{x.text}</Note>)}
-            {warnings.map((x, k) => <Note key={`w${k}`} tone="warn">{x.text}</Note>)}
-            {errors.length ? <div className="caption mt-0">{t("sched.blocked")}</div> : null}
+        {/* problems show under their parts; only the few that belong to no part are listed here */}
+        {issues.some((x) => !x.slots.length) ? (
+          <div className="grid gap-2">
+            {issues.filter((x) => !x.slots.length).map((x, k) => <Note key={k} tone={x.level === "error" ? "error" : "warn"}>{x.text}</Note>)}
           </div>
         ) : null}
 
         <div className="card savebar">
           <div className="min-w-48 flex-1">
-            <div className="mb-1 text-sm font-semibold">{needed - filled ? t("sched.progress", { filled, needed, open: needed - filled }) : t("sched.all_filled", { count: needed })}</div>
+            <div className="mb-1 flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+              <span>{needed - filled ? t("sched.progress", { filled, needed, open: needed - filled }) : t("sched.all_filled", { count: needed })}</span>
+              {errors.length ? <span className="pill bad">{t("sched.to_fix", { count: errors.length })}</span> : null}
+              {warnings.length ? <span className="pill warn">{t("sched.warnings", { count: warnings.length })}</span> : null}
+            </div>
             <Bar pct={needed ? (100 * filled) / needed : 100} label={t("common.filled")} />
           </div>
           <div className="btns max-sm:w-full max-sm:flex-nowrap">
+            {needed - filled ? (
+              <button type="button" className="btn" onClick={suggest} disabled={busy} title={t("sched.suggest_hint")}>
+                <Icon name="sparkle" /><span className="max-sm:sr-only">{t("sched.suggest")}</span>
+              </button>
+            ) : null}
             <button type="button" className="btn primary max-sm:flex-1" onClick={save} disabled={busy || errors.length > 0}><Icon name="save" /> {t("sched.save")}</button>
             {data.snapshot ? <button type="button" className="btn" onClick={() => setConfirm("undo")} disabled={busy}><Icon name="undo" /><span className="max-sm:sr-only">{t("common.undo")}</span></button> : null}
             {data.saved ? <button type="button" className="btn danger" onClick={() => setConfirm("delete")} disabled={busy}><Icon name="trash" /><span className="max-sm:sr-only">{t("common.delete")}</span></button> : null}

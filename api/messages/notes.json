@@ -20,7 +20,7 @@
     },
     {
       "name": "Home",
-      "about": "The first page: greeting, next meeting card, numbers, \"Needs attention\", \"Coming up\".",
+      "about": "The first page: next meeting card and the \"Up next\" list (setup steps, reminders, coming meetings).",
       "prefixes": [
         "home"
       ]
@@ -34,12 +34,13 @@
       ]
     },
     {
-      "name": "Create or edit",
-      "about": "The schedule editor: picking the date, filling each part, checks, saving, undo.",
+      "name": "Edit a week",
+      "about": "The schedule editor: picking the week, filling each part, why Suggest chose someone, checks, saving, undo.",
       "prefixes": [
         "check",
         "rot",
-        "sched"
+        "sched",
+        "why"
       ]
     },
     {
@@ -202,9 +203,6 @@
     "event.clear_them": "Tick box.",
     "event.mark": "Button.",
     "event.marked": "Change log line.",
-    "sched.mode": "Read aloud to screen readers.",
-    "sched.create_new": "Switch.",
-    "sched.edit_saved": "Switch.",
     "sched.in_other_language": "Before the event label in the other language.",
     "sched.use_workbook": "Tick box.",
     "sched.col_no": "Table column: part number.",

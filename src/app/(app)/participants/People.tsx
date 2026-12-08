@@ -3,8 +3,9 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  addAway, addPerson, clearAway, deletePerson, setSuspension, updatePerson, upcomingFor, type PersonInput,
+  addAway, addPerson, clearAway, deletePerson, setMonthlyLimit, setSuspension, updatePerson, upcomingFor, type PersonInput,
 } from "@/actions/participants";
+import { Icon } from "@/components/icons";
 import { Confirm } from "@/components/Sheet";
 import { Note } from "@/components/ui";
 import { useAct } from "@/components/useAct";
@@ -77,9 +78,9 @@ function PersonForm({ initial, families, submit, button, withActive }: {
   );
 }
 
-export function People({ people, families, tab, selected, last, used, away }: {
+export function People({ people, families, tab, selected, last, used, away, limits }: {
   people: Person[]; families: string[]; tab: string; selected: number;
-  last: Record<number, string>; used: Record<number, number>; away: Record<number, string[]>;
+  last: Record<number, string>; used: Record<number, number>; away: Record<number, string[]>; limits: Record<number, number>;
 }) {
   const t = useTranslations("people");
   const c = useTranslations("common");
@@ -88,13 +89,16 @@ export function People({ people, families, tab, selected, last, used, away }: {
   const [busy, act] = useAct();
   const [addKey, setAddKey] = useState(0);
   const go = (k: string, id?: number) => router.replace(`${path}?tab=${k}${id ? `&id=${id}` : ""}`);
-  const tabs: [string, string][] = [["add", t("tab_add")], ["edit", t("tab_edit")], ["list", t("tab_list")]];
-
+  // the list first, with Add beside it; a name opens that person, and a back link returns to the list
   return (
     <>
-      <nav className="tabs" aria-label={c("sections")}>
-        {tabs.map(([k, l]) => <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>{l}</button>)}
-      </nav>
+      <div className="mb-4 flex flex-wrap items-center gap-2" aria-label={c("sections")}>
+        {tab === "list" ? (
+          <button type="button" className="btn primary" onClick={() => go("add")}><Icon name="add" /> {t("add_person")}</button>
+        ) : people.length ? (
+          <button type="button" className="btn ghost small -ml-2 w-fit" onClick={() => go("list")}><Icon name="back" /> {t("all_people")}</button>
+        ) : null}
+      </div>
       {tab === "add" ? (
         <div className="card">
           <PersonForm key={addKey} families={families} button={t("add")}
@@ -102,15 +106,16 @@ export function People({ people, families, tab, selected, last, used, away }: {
             submit={(p) => act(() => addPerson(p), () => { setAddKey((k) => k + 1); router.refresh(); })} />
         </div>
       ) : tab === "edit" ? (
-        people.length ? <Edit key={selected} people={people} families={families} id={selected} used={used} away={away}
+        people.length ? <Edit key={selected} people={people} families={families} id={selected} used={used} away={away} limits={limits}
           pick={(id) => go("edit", id)} busy={busy} act={act} /> : <Note>{t("none")}</Note>
       ) : <List people={people} last={last} />}
     </>
   );
 }
 
-function Edit({ people, families, id, used, away, pick, busy, act }: {
+function Edit({ people, families, id, used, away, limits, pick, busy, act }: {
   people: Person[]; families: string[]; id: number; used: Record<number, number>; away: Record<number, string[]>;
+  limits: Record<number, number>;
   pick: (id: number) => void; busy: boolean; act: ReturnType<typeof useAct>[1];
 }) {
   const t = useTranslations();
@@ -124,6 +129,7 @@ function Edit({ people, families, id, used, away, pick, busy, act }: {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [limit, setLimit] = useState(limits[p.id] ? String(limits[p.id]) : "");
   const refresh = () => router.refresh();
 
   useEffect(() => {
@@ -137,11 +143,14 @@ function Edit({ people, families, id, used, away, pick, busy, act }: {
   const awayDays = away[p.id] ?? [];
   return (
     <div className="stack">
-      <label className="field max-w-md"><span>{t("people.participant")}</span>
-        <select className="input" value={p.id} onChange={(e) => pick(Number(e.target.value))}>
-          {people.map((x) => <option key={x.id} value={x.id}>{x.name}{x.active ? "" : ` ${t("people.inactive_suffix")}`}</option>)}
-        </select>
-      </label>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="field max-w-md flex-1"><span>{t("people.participant")}</span>
+          <select className="input" value={p.id} onChange={(e) => pick(Number(e.target.value))}>
+            {people.map((x) => <option key={x.id} value={x.id}>{x.name}{x.active ? "" : ` ${t("people.inactive_suffix")}`}</option>)}
+          </select>
+        </label>
+        <a className="btn" href={`/reports?person=${p.id}#history`}><Icon name="chart" /> {t("people.their_parts")}</a>
+      </div>
       <div className="card">
         <PersonForm key={p.id} families={families} button={t("people.save")} withActive
           initial={{ name: p.name, gender: p.gender || "Brother", privileges: p.privileges, groups: p.groups, family: p.family, active: p.active }}
@@ -163,6 +172,20 @@ function Edit({ people, families, id, used, away, pick, busy, act }: {
           ) : null}
           <button type="button" className="btn w-fit" disabled={busy}
             onClick={() => act(() => setSuspension(p.id, sus, sus && !openEnded ? until : null), refresh)}>{t("people.save_suspension")}</button>
+        </div>
+      </details>
+
+      <details className="card" open={Boolean(limits[p.id])} key={`l${p.id}`}>
+        <summary>{limits[p.id] ? t("people.limit_title_set", { count: limits[p.id] }) : t("people.limit_title")}</summary>
+        <div className="form">
+          <div className="caption mt-0">{t("people.limit_hint")}</div>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="field w-40"><span>{t("people.limit_label")}</span>
+              <input className="input" type="number" min={1} max={20} inputMode="numeric" value={limit} placeholder={t("people.limit_none")}
+                onChange={(e) => setLimit(e.target.value)} /></label>
+            <button type="button" className="btn" disabled={busy}
+              onClick={() => act(() => setMonthlyLimit(p.id, limit.trim() ? Number(limit) : null), refresh)}>{t("people.limit_save")}</button>
+          </div>
         </div>
       </details>
 

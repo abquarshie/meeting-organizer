@@ -7,6 +7,20 @@ export type News = { id: number; date: string; en: NewsText; ada?: NewsText };
 
 export const NEWS: News[] = [
   {
+    id: 4, date: "2026-12-14",
+    en: {
+      title: "Fairer parts, Print and Send, and parts by elders, servants, brothers and sisters",
+      items: [
+        "Suggest weighs parts: a talk or leading counts 3, a reading or student part 2, a prayer or assisting 1. Whoever has done the least in two months goes first.",
+        "Students take turns through Initial Presentation, Making Disciples, Explaining Beliefs and Talk. Children are left out of this. New students get the easier parts first.",
+        "On People, a brother can be marked as an elder or a ministerial servant, and \"Don't pair with\" keeps two people from being put together.",
+        "Print and Send are separate pages. Send has the WhatsApp reminders, calendar links and the weekly card for the week or month you pick.",
+        "Summary opens on one month and groups everyone into elders, ministerial servants, brothers and sisters, with how many parts each has.",
+        "Month shows a card for each week with every part and who has it. Settings opens on your congregation's details, with rarely needed options folded away.",
+      ],
+    },
+  },
+  {
     id: 3, date: "2026-12-08",
     en: {
       title: "A simpler, Mac-style app with fairer suggestions",

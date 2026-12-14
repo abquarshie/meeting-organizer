@@ -12,8 +12,6 @@
     "schedule": "Edit a week",
     "schedule_short": "Edit",
     "print": "Print",
-    "print_short": "Print",
-    "reminders": "Reminders",
     "participants": "Participants",
     "participants_short": "People",
     "workbook": "Workbook",
@@ -24,9 +22,9 @@
     "signed_in": "Signed in",
     "main": "Main",
     "schedule_group": "Schedule",
-    "send_print": "Send & print",
     "to_light": "Switch to light mode",
-    "to_dark": "Switch to dark mode"
+    "to_dark": "Switch to dark mode",
+    "send": "Send"
   },
   "lang": {
     "app": "App language",
@@ -120,11 +118,7 @@
     "sub": "Every meeting this month, what is still open, and month-wide printing.",
     "pick": "Month",
     "print": "Print month",
-    "col_date": "Date",
     "col_meeting": "Meeting",
-    "col_filled": "Filled",
-    "col_open": "Open",
-    "col_heading": "Heading",
     "no_meeting": "no meeting",
     "not_created": "{date} · not created yet",
     "nothing": "Nothing scheduled this month yet.",
@@ -134,17 +128,19 @@
     "aux_group": "Group using the classroom",
     "create_all": "Create all {count} weeks",
     "create_one": "Create {date}",
-    "is_event": "Is one of these an assembly or convention week?",
     "created": "Created {count} week(s){cleared}. Open each week to check it before printing.",
     "cleared": "; {count} meeting(s) cleared.",
     "gone": "Those weeks are no longer in the workbook.",
-    "aux_col": "Classroom",
+    "aux_col": "Aux classroom",
     "group_ph": "e.g. 1",
     "until": "{label} – {date}",
     "pill_meetings": "{count, plural, one {# meeting} other {# meetings}}",
     "pill_open": "{count, plural, one {# open slot} other {# open slots}}",
     "pill_all_filled": "Every slot filled",
-    "pill_not_created": "{count, plural, one {# workbook week not created} other {# workbook weeks not created}}"
+    "pill_not_created": "{count, plural, one {# workbook week not created} other {# workbook weeks not created}}",
+    "open": "Open",
+    "assistant_needed": "assistant needed",
+    "is_event_hint": "Is one of these an assembly or convention week? Mark it under <link>Settings → Assemblies & conventions</link>."
   },
   "event": {
     "any_day": "Any day in the week",
@@ -162,7 +158,7 @@
     "meeting_date": "Meeting date",
     "in_other_language": "In {language}:",
     "event_week": "This week is marked as an assembly or convention week, so there is no midweek meeting to schedule.",
-    "event_undo": "To schedule it after all, remove the mark under Settings → Preferences → Assemblies & conventions. A meeting cleared when the week was marked can then be brought back with Undo on this page.",
+    "event_undo": "To schedule it after all, remove the mark under Settings → Assemblies & conventions. A meeting cleared when the week was marked can then be brought back with Undo on this page.",
     "no_people": "Add participants on the People page first.",
     "no_workbook_week": "No workbook week covers {date}. Check the week dates on the Workbook page, or pick the week yourself below.",
     "workbook_differs": "The saved schedule has {saved} numbered part(s), but the workbook week {week} has {count}, or the titles differ. Tick the box below to switch to the workbook parts; names carry over where the part number and role match.",
@@ -243,7 +239,8 @@
     "also_has": "{name} already has “{part}” {when} ({date}) as well.",
     "whole_number": "“{part}”: the {field} should be a whole number, but it is {value}.",
     "part_number": "part number",
-    "over_limit": "{name} would have {count} parts in {month}; the limit set for them is {limit}."
+    "over_limit": "{name} would have {count} parts in {month}; the limit set for them is {limit}.",
+    "kept_apart": "“{part}”: {name} and {other} are set not to be paired (People page)."
   },
   "rot": {
     "resting": "this week",
@@ -261,23 +258,15 @@
   },
   "print": {
     "title": "Print",
-    "sub": "Slips, schedule sheets, the S-140, the CSV and monthly messages, for one meeting or a whole month.",
+    "sub": "Slips, schedule sheets, the S-140 and the CSV, for one meeting or a whole month.",
     "none_yet": "No schedules have been created yet.",
     "one_meeting": "One meeting",
     "whole_month": "A whole month",
     "meeting": "Meeting",
     "month": "Month",
-    "col_part": "Part",
-    "col_assigned": "Assigned to",
-    "col_assistant": "Assistant",
-    "edit": "Edit this schedule",
-    "tab_sheets": "Slips & sheets",
-    "tab_messages": "Messages",
-    "title_not_entered": "— title not entered —",
-    "needed": "— needed —",
     "slips": "S-89 assignment slips",
     "no_slips": "No student parts are assigned, so there are no slips to print.",
-    "no_s89": "No blank S-89 has been uploaded for {language}. Add one under Settings → Official S-89 blank.",
+    "no_s89": "No blank S-89 has been uploaded for {language}. Add one under Settings → Forms & backup.",
     "slip_rooms": "{main} main hall and {aux} auxiliary classroom slip(s); each has its room ticked.",
     "download_slips": "Download {count} slip(s) ({language})",
     "printable": "Printable schedule",
@@ -299,27 +288,16 @@
     "weekly": "Weekly assignments",
     "weekly_hint": "Pick a week: every part in its midweek meeting on one card to share on WhatsApp. A part with nobody yet shows —.",
     "week": "Week",
-    "person_month": "One person's month",
-    "person_month_hint": "Everything one person has in a month, parts and assisting, on a card of their own.",
-    "participant": "Participant",
     "choose_participant": "Choose a participant.",
-    "nobody": "Nobody from the participants list has an assignment that month.",
     "no_meeting": "No meeting chosen.",
     "downloaded": "Downloaded {file}.",
     "aux1": "· Auxiliary classroom 1",
     "aux2": "· Auxiliary classroom 2",
     "main_hall": "· Main hall",
-    "tab_export": "S-140 & CSV",
     "scope": "Print",
-    "card_alt": "Card: {name}",
-    "person_count": "{name} ({count})"
+    "card_alt": "Card: {name}"
   },
   "rem": {
-    "title": "Reminders",
-    "sub": "Everyone with a part coming up, with a ready WhatsApp message and a calendar link for their phone.",
-    "next7": "Next 7 days",
-    "next14": "Next 14 days",
-    "none": "No one has a part in the next {days} days.",
     "whatsapp": "WhatsApp",
     "message": "Message",
     "copy": "Copy",
@@ -431,7 +409,19 @@
     "limit_save": "Save limit",
     "limit_bad": "Use a number from 1 to 20, or leave it empty for no limit.",
     "limit_saved": "{count, plural, one {Suggest will give them at most # part a month.} other {Suggest will give them at most # parts a month.}}",
-    "limit_removed": "Limit removed."
+    "limit_removed": "Limit removed.",
+    "person": "Person",
+    "choose": "Choose…",
+    "appointed": "Appointed as",
+    "not_appointed": "Not appointed",
+    "apart_title": "Don't pair with",
+    "apart_title_set": "Don't pair with ({count})",
+    "apart_hint": "People Suggest should not put with {name} as student and assistant. It keeps them apart unless nobody else is free, and the schedule warns if they are paired.",
+    "apart_undo": "Allow {name} again",
+    "apart_add": "Keep apart",
+    "apart_self": "Pick someone else.",
+    "apart_saved": "Suggest won't put them together.",
+    "apart_removed": "They can be paired again."
   },
   "wb": {
     "title": "Workbook",
@@ -495,7 +485,7 @@
   },
   "rep": {
     "title": "Summary",
-    "sub": "How often each person had a part, to spot anyone left out.",
+    "sub": "How many parts each person has, by elders, ministerial servants, brothers and sisters.",
     "period": "Period",
     "last3": "Last 3 months",
     "last6": "Last 6 months",
@@ -524,13 +514,18 @@
     "col_part": "Part",
     "col_room": "Room",
     "assisted": "assisted, {name}",
-    "assisting": "assisting, {name}"
+    "assisting": "assisting, {name}",
+    "one_month": "One month",
+    "month": "Month",
+    "col_kind": "Group",
+    "kind_line": "{parts, plural, one {# part} other {# parts}} · {people, plural, one {# person} other {# people}}{none, plural, =0 {} other {, # with none}}",
+    "month_caption": "{month}. Parts given and parts assisted on, most first."
   },
   "admin": {
     "title": "Settings",
-    "sub": "Blank forms, backups, settings and the change log.",
-    "tab_data": "Data & backup",
-    "tab_settings": "Preferences",
+    "sub": "Your congregation's details, the blank forms, backups and the change log.",
+    "tab_data": "Forms & backup",
+    "tab_settings": "Congregation",
     "tab_log": "Change log",
     "s89_title": "Official S-89 blank",
     "s89_label": "Blank S-89",
@@ -558,26 +553,18 @@
     "not_backup": "This isn't a Meeting Organizer backup.",
     "cant_restore": "That file can't be restored: {reason}",
     "restored": "Restored {people} participants and {rows} schedule rows.",
-    "printing": "Printing",
     "congregation": "Congregation name",
     "congregation_hint": "Printed at the top of every schedule sheet. The slip and schedule language is chosen in the sidebar.",
     "your_name": "Your name",
     "aux_default": "Auxiliary classroom in use (the default for new midweek schedules; any week can still differ)",
     "convert": "Convert 3 ) N to ɛ ɔ ŋ when saving names (turn off if a name genuinely contains 3, ) or a capital N)",
-    "save_printing": "Save printing settings",
-    "days": "Meeting days",
-    "days_hint": "Used to place workbook weeks on the right day of the week.",
     "midweek_day": "Midweek meeting day",
-    "save_days": "Save meeting days",
     "pick_day": "Pick a day.",
-    "rotation": "Rotation",
     "rotation_days": "Days before someone may take the same part again",
     "rotation_hint": "Suggest and the red \"too soon\" marker use this many days since someone's last turn at a part. The rest of the colour-coding doesn't change; this only moves where the red/green line falls.",
-    "save_rotation": "Save rotation setting",
     "rotation_range": "Use a number from 1 to 90 (the default is {default}).",
     "events": "Assemblies & conventions",
     "events_hint": "A week with a circuit assembly or a convention has no midweek meeting. Marked here, it shows its own label everywhere that week appears, and is never offered as a schedule to create.",
-    "events_none": "None marked.",
     "log_empty": "No changes recorded yet.",
     "col_when": "When",
     "col_what": "What",
@@ -586,7 +573,8 @@
     "language_saved": "Slips and printouts will be in {language}.",
     "unknown_language": "Unknown language.",
     "app_language_saved": "The screens are now in {language}.",
-    "your_name_hint": "Used for the greeting on the Home page."
+    "your_name_hint": "Used for the greeting on the Home page.",
+    "rarely": "Rarely needed"
   },
   "log": {
     "person_added": "Participant added",
@@ -611,7 +599,9 @@
     "days": "{count} day(s)",
     "language_changed": "Language changed",
     "form_removed": "Blank form removed",
-    "limit": "Monthly limit changed"
+    "limit": "Monthly limit changed",
+    "apart": "Pair kept apart",
+    "apart_undone": "Pair allowed again"
   },
   "err": {
     "page_title": "This page didn't load",
@@ -687,7 +677,9 @@
   "grp": {
     "child": "Child",
     "youth": "Youth",
-    "new": "New student"
+    "new": "New student",
+    "elder": "Elder",
+    "servant": "Ministerial servant"
   },
   "role": {
     "chairman": "Chairman",
@@ -815,6 +807,22 @@
     "rest": "nobody else qualified had a rest from it",
     "over_limit": "over their monthly limit, nobody else was free",
     "assisted": "assistant last assisted {when}",
-    "never_assisted": "assistant hasn't assisted yet"
+    "never_assisted": "assistant hasn't assisted yet",
+    "points": "({count} points)",
+    "easy": "a harder part for a new student, nobody else was free",
+    "same_kind": "same kind as their last part, nobody else was free",
+    "last_kind": "last student part was {part}"
+  },
+  "kind": {
+    "elders": "Elders",
+    "servants": "Ministerial servants",
+    "brothers": "Brothers",
+    "sisters": "Sisters"
+  },
+  "send": {
+    "title": "Send",
+    "sub": "WhatsApp reminders, calendar links and the weekly card, for one meeting's week or a whole month.",
+    "remind_for": "Everyone with a part in {when}, with a ready WhatsApp message and a calendar link for their phone.",
+    "none": "Nobody has a part in {when}."
   }
 }

@@ -19,13 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const TABS = [["data", "admin.tab_data"], ["settings", "admin.tab_settings"], ["log", "admin.tab_log"]] as const;
+const TABS = [["settings", "admin.tab_settings"], ["data", "admin.tab_data"], ["log", "admin.tab_log"]] as const;
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const t = await getTranslations();
   const W = dateWords(t);
   const sp = await searchParams;
-  const tab = TABS.some(([k]) => k === sp.tab) ? sp.tab! : "data";
+  const tab = TABS.some(([k]) => k === sp.tab) ? sp.tab! : "settings";
   const [settings, locale] = await Promise.all([getSettings(), getAppLocale()]);
   let body;
   if (tab === "settings") {

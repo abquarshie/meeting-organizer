@@ -114,51 +114,62 @@ export function Settings({ congregation, ownerName, useAux, convert, midweek, ga
   const [rest, setRest] = useState(gap);
   return (
     <>
-      <form className="card form" onSubmit={(e) => { e.preventDefault(); act(() => savePrinting(p), () => router.refresh()); }}>
-        <h2 className="section-title mb-0">{t("admin.printing")}</h2>
+      <form className="card form" onSubmit={(e) => {
+        e.preventDefault();
+        act(async () => {
+          const r = await savePrinting(p);
+          return r.ok ? saveMeetingDay(day) : r;
+        }, () => router.refresh());
+      }}>
         <label className="field"><span>{t("admin.congregation")}</span>
           <input className="input" value={p.congregation} onChange={(e) => setP({ ...p, congregation: e.target.value })} />
           <span className="msg hint">{t("admin.congregation_hint")}</span>
         </label>
-        <label className="field"><span>{t("admin.your_name")}</span>
-          <input className="input" value={p.ownerName} onChange={(e) => setP({ ...p, ownerName: e.target.value })} />
-          <span className="msg hint">{t("admin.your_name_hint")}</span>
-        </label>
+        <div className="row2">
+          <label className="field"><span>{t("admin.your_name")}</span>
+            <input className="input" value={p.ownerName} onChange={(e) => setP({ ...p, ownerName: e.target.value })} />
+            <span className="msg hint">{t("admin.your_name_hint")}</span>
+          </label>
+          <label className="field"><span>{t("admin.midweek_day")}</span>
+            <select className="input" value={day} onChange={(e) => setDay(e.target.value)}>
+              {WEEKDAYS.map((d) => <option key={d} value={d}>{dayLabel(t, d)}</option>)}
+            </select>
+          </label>
+        </div>
         <label className="check"><input type="checkbox" checked={p.useAux} onChange={(e) => setP({ ...p, useAux: e.target.checked })} />
           {t("admin.aux_default")}</label>
-        <label className="check"><input type="checkbox" checked={p.convert} onChange={(e) => setP({ ...p, convert: e.target.checked })} />
-          {t("admin.convert")}</label>
-        <button className="btn w-fit" disabled={busy}>{t("admin.save_printing")}</button>
+        <button className="btn primary w-fit" disabled={busy}>{t("common.save")}</button>
       </form>
-      <form className="card form" onSubmit={(e) => { e.preventDefault(); act(() => saveMeetingDay(day)); }}>
-        <h2 className="section-title mb-0">{t("admin.days")}</h2>
-        <div className="caption mt-0">{t("admin.days_hint")}</div>
-        <label className="field max-w-sm"><span>{t("admin.midweek_day")}</span>
-          <select className="input" value={day} onChange={(e) => setDay(e.target.value)}>
-            {WEEKDAYS.map((d) => <option key={d} value={d}>{dayLabel(t, d)}</option>)}
-          </select>
-        </label>
-        <button className="btn w-fit" disabled={busy}>{t("admin.save_days")}</button>
-      </form>
-      <form className="card form" onSubmit={(e) => { e.preventDefault(); act(() => saveRotation(rest)); }}>
-        <h2 className="section-title mb-0">{t("admin.rotation")}</h2>
-        <label className="field max-w-sm"><span>{t("admin.rotation_days")}</span>
-          <input type="number" className="input" min={1} max={90} value={rest} onChange={(e) => setRest(Number(e.target.value))} />
-        </label>
-        <div className="caption mt-0">{t("admin.rotation_hint")}</div>
-        <button className="btn w-fit" disabled={busy}>{t("admin.save_rotation")}</button>
-      </form>
-      <div className="card grid gap-3">
-        <h2 className="section-title mb-0">{t("admin.events")}</h2>
-        <div className="caption mt-0">{t("admin.events_hint")}</div>
-        {events.length ? events.map((e) => (
-          <div key={e.id} className="flex items-center gap-3 text-sm">
-            <span className="flex-1">{e.text}</span>
-            <button type="button" className="btn small" disabled={busy} onClick={() => act(() => removeEventWeek(e.id))}>{t("common.remove")}</button>
-          </div>
-        )) : <div className="empty">{t("admin.events_none")}</div>}
-        <MarkEventWeek words={words} locale={locale} />
-      </div>
+      <details className="card" open={events.length > 0}>
+        <summary>{t("admin.events")}{events.length ? ` (${events.length})` : ""}</summary>
+        <div className="grid gap-3">
+          <div className="caption mt-0">{t("admin.events_hint")}</div>
+          {events.map((e) => (
+            <div key={e.id} className="flex items-center gap-3 text-sm">
+              <span className="flex-1">{e.text}</span>
+              <button type="button" className="btn small" disabled={busy} onClick={() => act(() => removeEventWeek(e.id))}>{t("common.remove")}</button>
+            </div>
+          ))}
+          <MarkEventWeek words={words} locale={locale} />
+        </div>
+      </details>
+      <details className="card">
+        <summary>{t("admin.rarely")}</summary>
+        <div className="grid gap-5">
+          <form className="form" onSubmit={(e) => { e.preventDefault(); act(() => saveRotation(rest)); }}>
+            <label className="field max-w-sm"><span>{t("admin.rotation_days")}</span>
+              <input type="number" className="input" min={1} max={90} value={rest} onChange={(e) => setRest(Number(e.target.value))} />
+            </label>
+            <div className="caption mt-0">{t("admin.rotation_hint")}</div>
+            <button className="btn w-fit" disabled={busy}>{t("common.save")}</button>
+          </form>
+          <form className="form" onSubmit={(e) => { e.preventDefault(); act(() => savePrinting(p), () => router.refresh()); }}>
+            <label className="check"><input type="checkbox" checked={p.convert} onChange={(e) => setP({ ...p, convert: e.target.checked })} />
+              {t("admin.convert")}</label>
+            <button className="btn w-fit" disabled={busy}>{t("common.save")}</button>
+          </form>
+        </div>
+      </details>
     </>
   );
 }

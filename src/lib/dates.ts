@@ -84,6 +84,13 @@ export function monthLabel(ym: string, W: DateWords): string {
   return `${W.months[m - 1]} ${y}`;
 }
 
+/** "2026-10" plus n months -> "2027-01" (n may be negative). */
+export function addMonths(ym: string, n: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 export function lastDayOfMonth(ym: string): string {
   const [y, m] = ym.split("-").map(Number);
   return toISO(new Date(Date.UTC(y, m, 0)));

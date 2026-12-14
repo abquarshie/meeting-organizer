@@ -30,8 +30,8 @@ export default async function Home() {
   if (!people.length) gaps.push([t("home.setup_people"), "/participants"]);
   if (!setting(settings, "congregation")) gaps.push([t("home.setup_congregation"), "/admin?tab=settings"]);
   if (!workbook.weeks.length) gaps.push([t("home.setup_workbook"), "/workbook"]);
-  if (!LANGUAGES.some((l) => templates.has(`s89_${l}`))) gaps.push([t("home.setup_s89"), "/admin"]);
-  if (!LANGUAGES.some((l) => templates.has(`s140_${l}`))) gaps.push([t("home.setup_s140"), "/admin"]);
+  if (!LANGUAGES.some((l) => templates.has(`s89_${l}`))) gaps.push([t("home.setup_s89"), "/admin?tab=data"]);
+  if (!LANGUAGES.some((l) => templates.has(`s140_${l}`))) gaps.push([t("home.setup_s140"), "/admin?tab=data"]);
 
   const upcoming = savedMeetings(rows).filter((m) => m.date >= now).sort((a, b) => a.date.localeCompare(b.date));
   const toCreate = workbookStatus(workbook.weeks, rows, settings, events)
@@ -46,12 +46,12 @@ export default async function Home() {
   const attention: { text: string; href: string; tone: "warn" | "bad" | "accent"; icon: "warning" | "calendar" | "shield" | "add" | "clock" }[] = [];
   if (next && gap) attention.push({ text: t("home.todo_week", { date: longDate(gap.meeting, W), week: gap.label }), href: createHref(gap.meeting), tone: "warn", icon: "calendar" });
   if (anySaved && (backupDays === null || backupDays >= BACKUP_REMINDER_DAYS)) {
-    attention.push({ text: backupDays === null ? t("home.todo_no_backup") : t("home.todo_old_backup", { days: backupDays }), href: "/admin", tone: "bad", icon: "shield" });
+    attention.push({ text: backupDays === null ? t("home.todo_no_backup") : t("home.todo_old_backup", { days: backupDays }), href: "/admin?tab=data", tone: "bad", icon: "shield" });
   }
   // the people with a part in the next seven days, for the WhatsApp reminders
   const remindRows = rows.filter((r) => r.meeting_date >= now && r.meeting_date <= addDays(now, 6));
   const toRemind = remindersFrom(remindRows, { themed: {}, aPart: "" }).length;
-  if (toRemind) attention.push({ text: t("home.todo_remind", { count: toRemind, people: t(toRemind === 1 ? "home.person" : "home.people") }), href: "/reminders", tone: "accent", icon: "clock" });
+  if (toRemind) attention.push({ text: t("home.todo_remind", { count: toRemind, people: t(toRemind === 1 ? "home.person" : "home.people") }), href: "/send", tone: "accent", icon: "clock" });
   // the setup still to do, as one row rather than one per step
   if (gaps.length) {
     attention.push({ text: t("home.setup_left", { count: gaps.length, steps: gaps.map(([w]) => w).join(", ") }), href: gaps[0][1], tone: "accent", icon: "add" });

@@ -2,7 +2,7 @@
 import { getTranslations } from "next-intl/server";
 import { attempt, convertOn, logChange, needId, ok, Refusal, setSetting, strings } from "@/lib/action";
 import { requireSignIn } from "@/lib/auth";
-import { CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
+import { APPOINTMENTS, CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
 import { addDays, isISODate, today } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { letterSubstitutes, nfc } from "@/lib/text";
@@ -11,6 +11,7 @@ import { letterSubstitutes, nfc } from "@/lib/text";
 
 export type PersonInput = {
   name: string; gender: string; privileges: string[]; groups: string[]; family: string | null; active?: boolean;
+  appointment?: string;
 };
 
 async function clean(input: PersonInput) {
@@ -20,7 +21,10 @@ async function clean(input: PersonInput) {
   if (!name) throw new Refusal(t("need_name"));
   if (!(CATEGORIES as readonly string[]).includes(input.gender)) throw new Refusal(t("need_category"));
   const privileges = PRIVILEGES.filter((p) => strings(input.privileges).includes(p));
-  const groups = GROUPS.filter((g) => strings(input.groups).includes(g));
+  const groups: string[] = GROUPS.filter((g) => strings(input.groups).includes(g));
+  // only a brother can be appointed; a sister's appointment is dropped
+  const appointed = input.gender === "Brother" ? APPOINTMENTS.find((a) => a === input.appointment) : undefined;
+  if (appointed) groups.push(appointed);
   const family = input.family ? letterSubstitutes(nfc(input.family), convert) || null : null;
   return { name, gender: input.gender, privileges: privileges.join(", "), groups: groups.join(", "), family };
 }
@@ -79,6 +83,25 @@ export async function setMonthlyLimit(id: number, limit: number | null) {
     await setSetting("monthly_limits", JSON.stringify(all));
     await logChange(t("log.limit"), `id ${id}: ${n || "-"}`);
     return ok(n ? t("people.limit_saved", { count: n }) : t("people.limit_removed"));
+  });
+}
+
+/** Mark two people as not to be put together on a part (apart = true), or undo it. Kept as one JSON setting, a list
+ * of id pairs. Suggest keeps them apart unless nobody else is free, and the schedule warns if they are paired. */
+export async function setNeverPair(id: number, other: number, apart: boolean) {
+  return attempt(async () => {
+    const t = await getTranslations();
+    await needId(id); await needId(other);
+    if (id === other) throw new Refusal(t("people.apart_self"));
+    const row = await prisma.settings.findUnique({ where: { key: "never_pairs" } });
+    let all: [number, number][] = [];
+    try { all = JSON.parse(row?.value || "[]") as [number, number][]; } catch { all = []; }
+    const same = (q: [number, number]) => (q[0] === id && q[1] === other) || (q[0] === other && q[1] === id);
+    all = all.filter((q) => Array.isArray(q) && !same(q));
+    if (apart) all.push([id, other]);
+    await setSetting("never_pairs", JSON.stringify(all));
+    await logChange(apart ? t("log.apart") : t("log.apart_undone"), `ids ${id} and ${other}`);
+    return ok(apart ? t("people.apart_saved") : t("people.apart_removed"));
   });
 }
 

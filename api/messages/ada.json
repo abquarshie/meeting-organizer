@@ -12,8 +12,6 @@
     "schedule": "",
     "schedule_short": "",
     "print": "",
-    "print_short": "",
-    "reminders": "",
     "participants": "",
     "participants_short": "",
     "workbook": "",
@@ -24,9 +22,9 @@
     "signed_in": "",
     "main": "",
     "schedule_group": "",
-    "send_print": "",
     "to_light": "",
-    "to_dark": ""
+    "to_dark": "",
+    "send": ""
   },
   "lang": {
     "app": "",
@@ -120,11 +118,7 @@
     "sub": "",
     "pick": "",
     "print": "",
-    "col_date": "",
     "col_meeting": "",
-    "col_filled": "",
-    "col_open": "",
-    "col_heading": "",
     "no_meeting": "",
     "not_created": "",
     "nothing": "",
@@ -134,7 +128,6 @@
     "aux_group": "",
     "create_all": "",
     "create_one": "",
-    "is_event": "",
     "created": "",
     "cleared": "",
     "gone": "",
@@ -144,7 +137,10 @@
     "pill_meetings": "",
     "pill_open": "",
     "pill_all_filled": "",
-    "pill_not_created": ""
+    "pill_not_created": "",
+    "open": "",
+    "assistant_needed": "",
+    "is_event_hint": ""
   },
   "event": {
     "any_day": "",
@@ -243,7 +239,8 @@
     "also_has": "",
     "whole_number": "",
     "part_number": "",
-    "over_limit": ""
+    "over_limit": "",
+    "kept_apart": ""
   },
   "rot": {
     "resting": "",
@@ -267,14 +264,6 @@
     "whole_month": "",
     "meeting": "",
     "month": "",
-    "col_part": "",
-    "col_assigned": "",
-    "col_assistant": "Yemi kɛ bualɔ",
-    "edit": "",
-    "tab_sheets": "",
-    "tab_messages": "",
-    "title_not_entered": "",
-    "needed": "",
     "slips": "",
     "no_slips": "",
     "no_s89": "",
@@ -299,27 +288,16 @@
     "weekly": "",
     "weekly_hint": "",
     "week": "",
-    "person_month": "",
-    "person_month_hint": "",
-    "participant": "",
     "choose_participant": "",
-    "nobody": "",
     "no_meeting": "",
     "downloaded": "",
     "aux1": "",
     "aux2": "",
     "main_hall": "",
-    "tab_export": "",
     "scope": "",
-    "card_alt": "",
-    "person_count": ""
+    "card_alt": ""
   },
   "rem": {
-    "title": "",
-    "sub": "",
-    "next7": "",
-    "next14": "",
-    "none": "",
     "whatsapp": "",
     "message": "",
     "copy": "",
@@ -431,7 +409,19 @@
     "limit_save": "",
     "limit_bad": "",
     "limit_saved": "",
-    "limit_removed": ""
+    "limit_removed": "",
+    "person": "",
+    "choose": "",
+    "appointed": "",
+    "not_appointed": "",
+    "apart_title": "",
+    "apart_title_set": "",
+    "apart_hint": "",
+    "apart_undo": "",
+    "apart_add": "",
+    "apart_self": "",
+    "apart_saved": "",
+    "apart_removed": ""
   },
   "wb": {
     "title": "",
@@ -524,7 +514,12 @@
     "col_part": "",
     "col_room": "",
     "assisted": "",
-    "assisting": ""
+    "assisting": "",
+    "one_month": "",
+    "month": "",
+    "col_kind": "",
+    "kind_line": "",
+    "month_caption": ""
   },
   "admin": {
     "title": "",
@@ -558,26 +553,18 @@
     "not_backup": "",
     "cant_restore": "",
     "restored": "",
-    "printing": "",
     "congregation": "",
     "congregation_hint": "",
     "your_name": "",
     "aux_default": "",
     "convert": "",
-    "save_printing": "",
-    "days": "",
-    "days_hint": "",
     "midweek_day": "",
-    "save_days": "",
     "pick_day": "",
-    "rotation": "",
     "rotation_days": "",
     "rotation_hint": "",
-    "save_rotation": "",
     "rotation_range": "",
     "events": "",
     "events_hint": "",
-    "events_none": "",
     "log_empty": "",
     "col_when": "",
     "col_what": "",
@@ -586,7 +573,8 @@
     "language_saved": "",
     "unknown_language": "",
     "app_language_saved": "",
-    "your_name_hint": ""
+    "your_name_hint": "",
+    "rarely": ""
   },
   "log": {
     "person_added": "",
@@ -611,7 +599,9 @@
     "days": "",
     "language_changed": "",
     "form_removed": "",
-    "limit": ""
+    "limit": "",
+    "apart": "",
+    "apart_undone": ""
   },
   "err": {
     "page_title": "",
@@ -687,7 +677,9 @@
   "grp": {
     "child": "",
     "youth": "",
-    "new": ""
+    "new": "",
+    "elder": "",
+    "servant": ""
   },
   "role": {
     "chairman": "Sɛnɔhilɔ",
@@ -815,6 +807,22 @@
     "rest": "",
     "over_limit": "",
     "assisted": "",
-    "never_assisted": ""
+    "never_assisted": "",
+    "points": "",
+    "easy": "",
+    "same_kind": "",
+    "last_kind": ""
+  },
+  "kind": {
+    "elders": "",
+    "servants": "",
+    "brothers": "",
+    "sisters": ""
+  },
+  "send": {
+    "title": "",
+    "sub": "",
+    "remind_for": "",
+    "none": ""
   }
 }

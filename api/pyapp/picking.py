@@ -3,12 +3,16 @@
 from datetime import datetime, timedelta
 import re
 
-from constants import GROUP_TAGS, MIDWEEK, ROLES, SISTER_ROLES
+from constants import (GROUP_TAGS, HARDER_STUDENT_ROLES, MIDWEEK, ROLES,
+                       ROTATING_STUDENT_ROLES, SISTER_ROLES)
 from db import (
     get_suspended,
     get_unavailable,
     last_assignment_dates,
     last_assist_dates,
+    last_student_roles,
+    never_pairs,
+    part_points,
     last_role_dates,
     last_student_part_dates,
     monthly_limits,
@@ -222,9 +226,15 @@ def suggest_assignments(slots, students, away, meeting_date, skip=None, reasons=
       1. not over their own limit of parts a month (People page);
       2. not the same part within the rest period, either side (the field-
          ministry parts count as one for this);
-      3. no other part in the week before or after, whatever the part.
-    Of those, whoever has had the fewest parts in about two months goes first,
-    then whoever has waited longest for this part, then longest for any part.
+      3. no other part in the week before or after, whatever the part;
+      4. a new student is not given one of the harder student parts;
+      5. a student (children apart) does not get the same kind of field-
+         ministry part as their last one.
+    Of those, whoever has had the least work in about two months goes first
+    (parts weighed by PART_POINTS, so a talk counts more than a prayer), then
+    whoever has waited longest for this part, then longest for any part.
+    Assistants follow the same rules, and two people set on the People page
+    not to be paired are not put together.
 
     reasons, if given, is filled with {slot: "why this person"}, in the app
     language (`locale`, read from settings when not given).
@@ -234,7 +244,11 @@ def suggest_assignments(slots, students, away, meeting_date, skip=None, reasons=
     student_before = last_student_part_dates(meeting_date)
     student_after = next_student_part_dates(meeting_date)
     when = as_date(meeting_date)
-    counts = part_counts(when - timedelta(days=FAIRNESS_DAYS), when, meeting_date) if when else {}
+    since = when - timedelta(days=FAIRNESS_DAYS) if when else None
+    counts = part_counts(since, when, meeting_date) if when else {}
+    points = part_points(since, when, meeting_date) if when else {}
+    last_kind = last_student_roles(meeting_date)
+    apart = never_pairs()
     near = nearby_assignments(meeting_date)
     limits = monthly_limits()
     this_month = part_counts(*_month_bounds(when), meeting_date) if limits and when else {}
@@ -247,11 +261,14 @@ def suggest_assignments(slots, students, away, meeting_date, skip=None, reasons=
     def over_limit(p):
         return p in limits and this_month.get(p, 0) >= limits[p]
 
-    def narrow(ids, rested):
+    def narrow(ids, rested, role=None):
         """Apply the soft rules, loosening from the last; return (ids, dropped)."""
         rules = [("over_limit", lambda p: not over_limit(p)),
                  ("rest", rested),
-                 ("near", lambda p: p not in near)]
+                 ("near", lambda p: p not in near),
+                 ("easy", lambda p: role not in HARDER_STUDENT_ROLES or "New student" not in tags.get(p, [])),
+                 ("rotate", lambda p: role not in ROTATING_STUDENT_ROLES or "Child" in tags.get(p, [])
+                  or last_kind.get(p) != role)]
         for keep in range(len(rules), -1, -1):
             left = [p for p in ids if all(r(p) for _, r in rules[:keep])]
             if left:
@@ -284,21 +301,30 @@ def suggest_assignments(slots, students, away, meeting_date, skip=None, reasons=
             picks[i] = (None, None)
             continue
         if slot["student_part"]:
-            ids, dropped = narrow(ids, lambda p: not held_close(student_before, student_after, p, meeting_date))
+            ids, dropped = narrow(ids, lambda p: not held_close(student_before, student_after, p, meeting_date),
+                                  slot["role"])
         else:
             ids, dropped = narrow(ids, lambda p: not held_close(role_dates, role_after, p, meeting_date))
-        ids.sort(key=lambda p: (counts.get(p, 0), role_dates.get(p) or "", last_any.get(p) or ""))
+        ids.sort(key=lambda p: (points.get(p, 0), counts.get(p, 0), role_dates.get(p) or "", last_any.get(p) or ""))
         sid = ids[0]
         used.add(sid)
         last = role_dates.get(sid)
-        bits = [_t("why.count", loc, count=counts.get(sid, 0)),
+        bits = [_t("why.count", loc, count=counts.get(sid, 0))
+                + (" " + _t("why.points", loc, count=points.get(sid, 0)) if counts.get(sid, 0) else ""),
                 _t("why.last_role", loc, when=relative_week(as_date(last), meeting_date, loc))
                 if last else _t("why.never_role", loc)]
         bits += [_t(f"why.{n}", loc) for n in ("near", "rest", "over_limit") if n in dropped]
+        if "easy" in dropped and "New student" in tags.get(sid, []):
+            bits.append(_t("why.easy", loc))
+        if (slot["role"] in ROTATING_STUDENT_ROLES and "Child" not in tags.get(sid, [])
+                and last_kind.get(sid)):
+            bits.append(_t("why.same_kind", loc) if last_kind[sid] == slot["role"]
+                        else _t("why.last_kind", loc, part=role_label(last_kind[sid], loc)))
         aid = None
         if slot["needs_assistant"]:
             young = bool({"Child", "New student"} & set(tags.get(sid, [])))
             pool = [p for p in assistant_pool(students, sid, away) if p not in used]
+            pool = [p for p in pool if frozenset((p, sid)) not in apart] or pool
             if pool:
                 pool, _ = narrow(pool, lambda p: True)
                 # children and new students are paired with family first; then
@@ -306,7 +332,7 @@ def suggest_assignments(slots, students, away, meeting_date, skip=None, reasons=
                 pool.sort(key=lambda p: (not (young and same_family(fam, p, sid)),
                                          pairs.get(frozenset((p, sid)), 0),
                                          assisted.get(p) or "",
-                                         counts.get(p, 0)))
+                                         points.get(p, 0)))
                 aid = pool[0]
                 used.add(aid)
                 la = assisted.get(aid)
@@ -365,6 +391,7 @@ def assignment_issues(slots, picks, students, meeting_date, meeting_type,
         issues.append({"level": level, "slots": sorted(where), "text": text})
 
     usage = {}
+    apart = never_pairs()
     for i, val in picks.items():
         if i >= len(slots):
             continue
@@ -379,6 +406,9 @@ def assignment_issues(slots, picks, students, meeting_date, meeting_type,
                 and categories.get(sid) != categories.get(aid)
                 and not same_family(families, sid, aid)):
             add("warning", [i], _t("check.mixed", loc, part=part))
+        if sid is not None and aid is not None and frozenset((sid, aid)) in apart:
+            add("warning", [i], _t("check.kept_apart", loc, part=part, name=names.get(sid, "?"),
+                                   other=names.get(aid, "?")))
 
     for pid, where in usage.items():
         where = sorted(set(where))

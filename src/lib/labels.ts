@@ -17,7 +17,12 @@ const SECTION_SHORT: Record<string, string> = {
 };
 const HALL: Record<string, string> = { main_hall: "hall.main", aux_1: "hall.aux1", aux_2: "hall.aux2" };
 const CATEGORY: Record<string, string> = { Brother: "cat.brother", Sister: "cat.sister" };
-const GROUP: Record<string, string> = { "Child": "grp.child", "Youth": "grp.youth", "New student": "grp.new" };
+const GROUP: Record<string, string> = {
+  "Child": "grp.child", "Youth": "grp.youth", "New student": "grp.new", "Elder": "grp.elder", "Ministerial servant": "grp.servant",
+};
+const KIND: Record<string, string> = {
+  "Elders": "kind.elders", "Ministerial servants": "kind.servants", "Brothers": "kind.brothers", "Sisters": "kind.sisters",
+};
 const DAY: Record<string, string> = {
   Monday: "day.mon", Tuesday: "day.tue", Wednesday: "day.wed", Thursday: "day.thu", Friday: "day.fri",
   Saturday: "day.sat", Sunday: "day.sun",
@@ -35,6 +40,7 @@ export const sectionShort = look(SECTION_SHORT);
 export const hallLabel = look(HALL);
 export const categoryLabel = look(CATEGORY);
 export const groupLabel = look(GROUP);
+export const kindLabel = look(KIND);
 export const dayLabel = look(DAY);
 export const eventLabel = look(EVENT);
 export const eventWeekLabel = look(EVENT_WEEK);

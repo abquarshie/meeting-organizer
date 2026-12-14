@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,22 +10,24 @@ import { useAct } from "@/components/useAct";
 import { dateWords } from "@/lib/dateWords";
 import { monthLabel } from "@/lib/dates";
 import { languageLabel } from "@/lib/labels";
+import { CalendarTimes, ReminderList, type Card as ReminderCard } from "./Reminders";
+
+export type { ReminderCard };
 
 type Opt = { value: string; label: string };
 
 export function Printing(props: {
   scope: "meeting" | "month"; language: string; meetings: Opt[]; meeting: string; months: Opt[]; month: string;
-  chosen: string[]; chosenText: string; editHref: string;
-  summary: null | { heading: string; rows: { part: string; person: string; assistant: string; gap: [boolean, boolean] }[] };
+  chosen: string[]; chosenText: string;
   slipCount: number; slipAux: number; hasS89: boolean; hasS140: boolean;
   midweekMonths: string[];
-  weeks: Opt[]; defaultWeek: string; monthPeople: Record<string, { id: number; label: string }[]>;
+  weeks: Opt[]; defaultWeek: string;
+  mode: "print" | "send"; cards: ReminderCard[]; remindFor: string; midweekTime: string;
 }) {
   const t = useTranslations();
   const router = useRouter();
   const path = usePathname();
-  const [tab, setTab] = useState("print");
-  const { scope, summary } = props;
+  const { scope } = props;
   return (
     <div className="stack">
       <div className="card grid gap-3">
@@ -48,29 +49,23 @@ export function Printing(props: {
         )}
       </div>
 
-      {summary ? (
-        <div className="card">
-          {summary.heading ? <div className="mb-1 text-sm text-muted">{summary.heading}</div> : null}
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>{t("print.col_part")}</th><th>{t("print.col_assigned")}</th><th>{t("print.col_assistant")}</th></tr></thead>
-              <tbody>{summary.rows.map((r, i) => {
-                const show = (v: string, gap: boolean) => (gap ? <span className="pill warn">{v}</span> : v);
-                return <tr key={i}><td>{r.part}</td><td className="font-medium">{show(r.person, r.gap[0])}</td><td>{show(r.assistant, r.gap[1])}</td></tr>;
-              })}</tbody>
-            </table>
-          </div>
-          <Link className="btn mt-3" href={props.editHref}><Icon name="edit" /> {t("print.edit")}</Link>
-        </div>
-      ) : null}
-
-      <nav className="tabs mb-0" aria-label={t("common.sections")}>
-        {[["print", "print.tab_sheets"], ["export", "print.tab_export"], ["messages", "print.tab_messages"]].map(([k, l]) => (
-          <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{t(l)}</button>
-        ))}
-      </nav>
-      {tab === "print" ? <SlipsAndSheets {...props} /> : tab === "export" ? <Export {...props} /> : <Messages {...props} />}
+      {props.mode === "send" ? <><Remind {...props} /><Messages {...props} /></> : <><SlipsAndSheets {...props} /><Export {...props} /></>}
     </div>
+  );
+}
+
+function Remind(p: Parameters<typeof Printing>[0]) {
+  const t = useTranslations();
+  return (
+    <>
+      <div className="caption mt-0">{t("send.remind_for", { when: p.remindFor })}</div>
+      {p.cards.length ? <ReminderList cards={p.cards} /> : <div className="card empty">{t("send.none", { when: p.remindFor })}</div>}
+      <details className="card">
+        <summary>{t("rem.cal_title")}</summary>
+        <p className="mt-0 text-sm text-muted">{t("rem.cal_help")}</p>
+        <CalendarTimes midweek={p.midweekTime} />
+      </details>
+    </>
   );
 }
 
@@ -180,13 +175,7 @@ function Card({ params, stem }: { params: Record<string, string | number>; stem:
 
 function Messages(p: Parameters<typeof Printing>[0]) {
   const t = useTranslations();
-  const W = dateWords(t);
   const [week, setWeek] = useState(p.defaultWeek);
-  const months = Object.keys(p.monthPeople).sort().reverse();
-  const [month, setMonth] = useState(months.includes(p.month) ? p.month : months[0]);
-  const people = p.monthPeople[month] ?? [];
-  const [person, setPerson] = useState<number | null>(null);
-  const chosen = people.find((x) => x.id === person) ?? people[0];
   return (
     <>
       <div className="card grid gap-3">
@@ -196,22 +185,6 @@ function Messages(p: Parameters<typeof Printing>[0]) {
           {p.weeks.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
         </select>
         <Card params={{ week, lang: p.language }} stem={`assignments_${week}`} />
-      </div>
-      <div className="card grid gap-3">
-        <h2 className="section-title mb-0">{t("print.person_month")}</h2>
-        <div className="caption mt-0">{t("print.person_month_hint")}</div>
-        <div className="row2">
-          <select className="input" aria-label={t("print.month")} value={month} onChange={(e) => { setMonth(e.target.value); setPerson(null); }}>
-            {months.map((m) => <option key={m} value={m}>{monthLabel(m, W)}</option>)}
-          </select>
-          {people.length ? (
-            <select className="input" aria-label={t("print.participant")} value={chosen?.id} onChange={(e) => setPerson(Number(e.target.value))}>
-              {people.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-            </select>
-          ) : null}
-        </div>
-        {chosen ? <Card params={{ kind: "person", person: chosen.id, month, lang: p.language }} stem={chosen.label} />
-          : <div className="empty">{t("print.nobody")}</div>}
       </div>
     </>
   );

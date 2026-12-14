@@ -5,6 +5,8 @@ export const MIDWEEK = "Midweek Meeting";
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 export const CATEGORIES = ["Brother", "Sister"] as const;
 export const GROUPS = ["Child", "Youth", "New student"] as const;
+// Appointed brothers, kept in the same groups column (the Python side ignores them), so no new column is needed.
+export const APPOINTMENTS = ["Elder", "Ministerial servant"] as const;
 
 export const PRIVILEGES = [
   "Chairman", "Prayer", "Treasures Talk", "Spiritual Gems", "Bible Reading", "Initial Presentation",

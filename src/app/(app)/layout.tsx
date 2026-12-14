@@ -31,8 +31,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       { href: "/workbook", label: t("nav.workbook") }] },
     { label: t("nav.participants_short"), icon: "people", pages: [
       { href: "/participants", label: t("nav.participants_short") }, { href: "/reports", label: t("nav.reports") }] },
-    { label: t("nav.send_print"), short: t("nav.print_short"), icon: "print", pages: [
-      { href: "/print", label: t("nav.print") }, { href: "/reminders", label: t("nav.reminders") }] },
+    { label: t("nav.print"), icon: "print", pages: [{ href: "/print", label: t("nav.print") }] },
+    { label: t("nav.send"), icon: "send", pages: [{ href: "/send", label: t("nav.send") }] },
     { label: t("nav.admin"), icon: "settings", pages: [{ href: "/admin", label: t("nav.admin") }] },
   ];
   return (

@@ -3,13 +3,13 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  addAway, addPerson, clearAway, deletePerson, setMonthlyLimit, setSuspension, updatePerson, upcomingFor, type PersonInput,
+  addAway, addPerson, clearAway, deletePerson, setMonthlyLimit, setNeverPair, setSuspension, updatePerson, upcomingFor, type PersonInput,
 } from "@/actions/participants";
 import { Icon } from "@/components/icons";
 import { Confirm } from "@/components/Sheet";
 import { Note } from "@/components/ui";
 import { useAct } from "@/components/useAct";
-import { CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
+import { APPOINTMENTS, CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
 import type { Person } from "@/lib/data";
 import { dateWords } from "@/lib/dateWords";
 import { addDays, awaySummary, fmtDate, today } from "@/lib/dates";
@@ -39,6 +39,12 @@ function PersonForm({ initial, families, submit, button, withActive }: {
           <select className="input" value={p.gender} onChange={(e) => setP({ ...p, gender: e.target.value })}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{categoryLabel(t, c)}</option>)}
           </select>
+          {p.gender === "Brother" ? (
+            <select className="input mt-2" aria-label={t("people.appointed")} value={p.appointment ?? ""} onChange={(e) => setP({ ...p, appointment: e.target.value })}>
+              <option value="">{t("people.not_appointed")}</option>
+              {APPOINTMENTS.map((a) => <option key={a} value={a}>{groupLabel(t, a)}</option>)}
+            </select>
+          ) : null}
         </label>
         <div className="field"><span>{t("people.group")}</span>
           <div className="flex flex-wrap gap-3 pt-2">
@@ -78,9 +84,9 @@ function PersonForm({ initial, families, submit, button, withActive }: {
   );
 }
 
-export function People({ people, families, tab, selected, last, used, away, limits }: {
+export function People({ people, families, tab, selected, last, used, away, limits, apart }: {
   people: Person[]; families: string[]; tab: string; selected: number;
-  last: Record<number, string>; used: Record<number, number>; away: Record<number, string[]>; limits: Record<number, number>;
+  last: Record<number, string>; used: Record<number, number>; away: Record<number, string[]>; limits: Record<number, number>; apart: [number, number][];
 }) {
   const t = useTranslations("people");
   const c = useTranslations("common");
@@ -106,16 +112,16 @@ export function People({ people, families, tab, selected, last, used, away, limi
             submit={(p) => act(() => addPerson(p), () => { setAddKey((k) => k + 1); router.refresh(); })} />
         </div>
       ) : tab === "edit" ? (
-        people.length ? <Edit key={selected} people={people} families={families} id={selected} used={used} away={away} limits={limits}
+        people.length ? <Edit key={selected} people={people} families={families} id={selected} used={used} away={away} limits={limits} apart={apart}
           pick={(id) => go("edit", id)} busy={busy} act={act} /> : <Note>{t("none")}</Note>
       ) : <List people={people} last={last} />}
     </>
   );
 }
 
-function Edit({ people, families, id, used, away, limits, pick, busy, act }: {
+function Edit({ people, families, id, used, away, limits, apart, pick, busy, act }: {
   people: Person[]; families: string[]; id: number; used: Record<number, number>; away: Record<number, string[]>;
-  limits: Record<number, number>;
+  limits: Record<number, number>; apart: [number, number][];
   pick: (id: number) => void; busy: boolean; act: ReturnType<typeof useAct>[1];
 }) {
   const t = useTranslations();
@@ -130,6 +136,7 @@ function Edit({ people, families, id, used, away, limits, pick, busy, act }: {
   const [end, setEnd] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [limit, setLimit] = useState(limits[p.id] ? String(limits[p.id]) : "");
+  const [other, setOther] = useState("");
   const refresh = () => router.refresh();
 
   useEffect(() => {
@@ -153,7 +160,7 @@ function Edit({ people, families, id, used, away, limits, pick, busy, act }: {
       </div>
       <div className="card">
         <PersonForm key={p.id} families={families} button={t("people.save")} withActive
-          initial={{ name: p.name, gender: p.gender || "Brother", privileges: p.privileges, groups: p.groups, family: p.family, active: p.active }}
+          initial={{ name: p.name, gender: p.gender || "Brother", privileges: p.privileges, groups: p.groups, family: p.family, active: p.active, appointment: p.appointment }}
           submit={(x) => act(() => updatePerson(p.id, x), refresh)} />
       </div>
 
@@ -188,6 +195,40 @@ function Edit({ people, families, id, used, away, limits, pick, busy, act }: {
           </div>
         </div>
       </details>
+
+      {(() => {
+        const kept = apart.filter((q) => q.includes(p.id)).map((q) => (q[0] === p.id ? q[1] : q[0]));
+        const name = (x: number) => people.find((y) => y.id === x)?.name ?? "?";
+        return (
+          <details className="card" open={kept.length > 0} key={`n${p.id}`}>
+            <summary>{kept.length ? t("people.apart_title_set", { count: kept.length }) : t("people.apart_title")}</summary>
+            <div className="form">
+              <div className="caption mt-0">{t("people.apart_hint", { name: p.name })}</div>
+              {kept.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {kept.map((x) => (
+                    <span key={x} className="chip">
+                      {name(x)}
+                      <button type="button" aria-label={t("people.apart_undo", { name: name(x) })} disabled={busy}
+                        onClick={() => act(() => setNeverPair(p.id, x, false), refresh)}>×</button>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="field max-w-xs flex-1"><span>{t("people.person")}</span>
+                  <select className="input" value={other} onChange={(e) => setOther(e.target.value)}>
+                    <option value="">{t("people.choose")}</option>
+                    {people.filter((x) => x.id !== p.id && x.active && !kept.includes(x.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  </select>
+                </label>
+                <button type="button" className="btn" disabled={busy || !other}
+                  onClick={() => act(() => setNeverPair(p.id, Number(other), true), () => { setOther(""); refresh(); })}>{t("people.apart_add")}</button>
+              </div>
+            </div>
+          </details>
+        );
+      })()}
 
       <details className="card" key={`a${p.id}`}>
         <summary>{t("people.away")}</summary>
@@ -241,7 +282,7 @@ function List({ people, last }: { people: Person[]; last: Record<number, string>
           {list.map((p) => (
             <tr key={p.id}>
               <td className="whitespace-nowrap"><a href={`/participants?tab=edit&id=${p.id}`}>{p.name}</a></td>
-              <td>{categoryLabel(t, p.gender)}</td><td>{p.groups.map((g) => groupLabel(t, g)).join(", ") || t("people.adult")}</td>{family ? <td>{p.family ?? ""}</td> : null}
+              <td>{categoryLabel(t, p.gender)}</td><td>{[p.appointment, ...p.groups].filter(Boolean).map((g) => groupLabel(t, g)).join(", ") || t("people.adult")}</td>{family ? <td>{p.family ?? ""}</td> : null}
               <td className="text-xs">{p.privileges.map((v) => roleLabel(t, v)).join(", ")}</td><td className="whitespace-nowrap">{last[p.id] ? fmtDate(last[p.id], W) : ""}</td>
               <td className="whitespace-nowrap">{status(p)}</td>
             </tr>

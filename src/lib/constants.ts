@@ -11,9 +11,14 @@ export const APPOINTMENTS = ["Elder", "Ministerial servant"] as const;
 export const PRIVILEGES = [
   "Chairman", "Prayer", "Treasures Talk", "Spiritual Gems", "Bible Reading", "Initial Presentation",
   "Making Disciples", "Explaining Beliefs", "Student Talk", "Living Part", "Bible Study Conductor", "Reader",
-  "Aux Classroom Counselor",
+  "Aux Classroom Counselor", "What Would You Say",
 ] as const;
-export const ROLES = PRIVILEGES;
+// Privileges only an elder or ministerial servant can hold (Python: APPOINTED_ROLES).
+// "What Would You Say" is the field-ministry discussion (Dangme: "Mɛni O Ma De?"), with no assistant.
+export const APPOINTED_ROLES: readonly string[] = ["What Would You Say"];
+// For elders only, with no privilege to tick (Python: ELDER_ROLES). "Local Needs" is Dangme "Asafo ɔ Mi Hiami Níhi".
+export const ELDER_ROLES = ["Local Needs"] as const;
+export const ROLES = [...PRIVILEGES, ...ELDER_ROLES];
 
 /** The slip language: what slips, sheets, the S-140 and the messages are printed in. */
 export const LANGUAGES = ["English", "Dangme"] as const;
@@ -28,7 +33,10 @@ export const SECTION_COLORS: Record<string, string> = {
   Treasures: "#5B6770", Ministry: "#B7821F", Living: "#8E2A2A", Opening: "#8A94A0", Closing: "#8A94A0",
 };
 
-export const EVENT_KINDS = ["assembly", "convention"] as const;
+// The Memorial is one day: on a weekday it takes the place of that week's midweek meeting; on a weekend the midweek
+// meeting goes on as usual (db.event_for).
+export const EVENT_KINDS = ["assembly", "convention", "memorial"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
 
 export const SAME_ROLE_GAP_DAYS = 10;
 export const BACKUP_REMINDER_DAYS = 14;

@@ -27,16 +27,18 @@ export async function reminderWords(language: string): Promise<ReminderWords> {
     thanks: t("rem.msg_thanks"),
     calTitle: (name) => t("cal.title", { name }),
     calAssisting: (name, part) => t("cal.assisting", { name, part }),
+    calWith: (part, name) => t("cal.with", { part, name }),
     calDescription: (meeting, congregation, part) => t("cal.description", { meeting, congregation, part }),
     kingdomHall: t("cal.kingdom_hall"),
   };
 }
 
-/** The assembly and convention week labels in both languages, for the "will show … (in Dangme: …)" preview. */
+/** The assembly, convention and Memorial week labels in both languages, for the "will show … (in Dangme: …)" preview. */
 export async function eventWords(): Promise<Record<string, { en: string; ada: string }>> {
   const [en, ada] = await Promise.all([getTranslations({ locale: "en" }), getTranslations({ locale: "ada" })]);
   return {
     assembly: { en: en("ev.assembly_week"), ada: ada("ev.assembly_week") },
     convention: { en: en("ev.convention_week"), ada: ada("ev.convention_week") },
+    memorial: { en: en("ev.memorial_week"), ada: ada("ev.memorial_week") },
   };
 }

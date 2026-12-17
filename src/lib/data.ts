@@ -1,5 +1,5 @@
 import "server-only";
-import { APPOINTMENTS, EVENT_KINDS, GROUPS, LANGUAGES, MIDWEEK, PRIVILEGES, SAME_ROLE_GAP_DAYS, WEEKDAYS } from "./constants";
+import { APPOINTED_ROLES, APPOINTMENTS, EVENT_KINDS, type EventKind, GROUPS, LANGUAGES, MIDWEEK, PRIVILEGES, SAME_ROLE_GAP_DAYS, WEEKDAYS } from "./constants";
 import { addDays, today, weekStart } from "./dates";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "./db";
@@ -89,7 +89,15 @@ export async function getRows(only: { from?: string; to?: string; person?: numbe
       LEFT JOIN students a ON a.id = sc.assistant_id
       ${filter}
      ORDER BY sc.meeting_date DESC, sc.meeting_type, sc.sort_order, sc.id`;
-  return rows.map((r) => ({ ...r, person: r.person || null, assistant: r.assistant || null }));
+  return rows.map((r) => ({
+    ...r, person: r.person || null, assistant: r.assistant || null,
+    // a week saved while Mɛni O Ma De? was still a student part kept an assistant slot
+    ...(appointedPart(r) ? { needs_assistant: 0, student_part: 0 } : {}),
+  }));
+}
+
+function appointedPart(r: { role: string | null; part_name: string | null }) {
+  return APPOINTED_ROLES.includes(r.role ?? "") || (r.part_name ?? "").normalize("NFC").toLowerCase().includes("mɛni o ma de");
 }
 
 /** Every saved meeting, newest first, without reading the parts. */
@@ -208,24 +216,36 @@ export async function getWorkbook(): Promise<{ weeks: WorkbookWeek[]; file: stri
   return { weeks, file: file?.value ?? "" };
 }
 
-export type EventPeriod = { id: number; start: string; end: string; kind: "assembly" | "convention" };
+export type EventPeriod = { id: number; start: string; end: string; kind: EventKind };
 
 export async function getEvents(): Promise<EventPeriod[]> {
   const rows = await prisma.no_meeting_periods.findMany({ orderBy: { start_date: "asc" } });
   return rows.map((r) => ({
     id: r.id, start: r.start_date, end: r.end_date,
-    kind: (EVENT_KINDS as readonly string[]).includes(r.kind ?? "") ? (r.kind as "assembly" | "convention") : "assembly",
+    kind: (EVENT_KINDS as readonly string[]).includes(r.kind ?? "") ? (r.kind as EventKind) : "assembly",
   }));
 }
 
+const isWeekend = (iso: string) => [0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay());
+
+/** As db.event_for: an assembly or convention covers its whole week; a weekday Memorial takes that week's meeting. */
 export function eventFor(events: EventPeriod[], date: string): EventPeriod["kind"] | null {
-  return events.find((e) => e.start <= date && date <= e.end)?.kind ?? null;
+  for (const e of events) {
+    if (e.kind === "memorial") {
+      if (!isWeekend(e.start) && weekStart(e.start) === weekStart(date)) return "memorial";
+    } else if (e.start <= date && date <= e.end) return e.kind;
+  }
+  return null;
 }
 
 /** {Monday: kind} for every marked week (db.event_weeks). */
 export function eventWeeks(events: EventPeriod[]): Map<string, string> {
   const out = new Map<string, string>();
   for (const e of events) {
+    if (e.kind === "memorial") {             // only a weekday Memorial takes the meeting's place
+      if (!isWeekend(e.start) && !out.has(weekStart(e.start))) out.set(weekStart(e.start), e.kind);
+      continue;
+    }
     for (let d = weekStart(e.start); d <= e.end; d = addDays(d, 7)) if (!out.has(d)) out.set(d, e.kind);
   }
   return out;

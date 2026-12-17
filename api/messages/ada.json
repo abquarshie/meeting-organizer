@@ -144,20 +144,28 @@
   },
   "event": {
     "any_day": "",
+    "memorial_day": "",
     "kind": "",
     "preview": "",
+    "memorial_weekday": "",
+    "memorial_weekend": "",
     "already_saved": "",
+    "already_saved_memorial": "",
     "clear_them": "",
     "mark": "",
+    "mark_memorial": "",
     "marked": "",
+    "memorial_marked": "",
     "unknown": ""
   },
   "sched": {
     "title": "",
     "sub": "",
     "meeting_date": "",
+    "another_day": "",
     "in_other_language": "",
     "event_week": "",
+    "memorial_week": "",
     "event_undo": "",
     "no_people": "",
     "no_workbook_week": "",
@@ -235,6 +243,7 @@
     "mixed": "",
     "suspended": "",
     "many_parts": "",
+    "both_prayers": "",
     "too_soon": "",
     "also_has": "",
     "whole_number": "",
@@ -340,6 +349,7 @@
     "new_family": "",
     "family_ph": "",
     "privileges": "",
+    "appointed_hint": "",
     "active": "",
     "add": "",
     "added": "",
@@ -694,7 +704,9 @@
     "living": "",
     "cbs": "Nɔ Hyɛlɔ",
     "reader": "Kanelɔ",
-    "aux_counselor": "Tsu Wayo ɔ Mi Ga Wolɔ"
+    "aux_counselor": "Tsu Wayo ɔ Mi Ga Wolɔ",
+    "what_would_you_say": "Mɛni O Ma De?",
+    "local_needs": "Asafo ɔ Mi Hiami Níhi"
   },
   "part": {
     "opening_prayer": "",
@@ -726,8 +738,10 @@
   "ev": {
     "assembly": "",
     "convention": "",
+    "memorial": "",
     "assembly_week": "",
-    "convention_week": ""
+    "convention_week": "",
+    "memorial_week": ""
   },
   "doc": {
     "midweek_title": "Otsi ɔ Mi Kpe He Blɔ Nya Tomi",
@@ -774,6 +788,7 @@
   "cal": {
     "title": "",
     "assisting": "",
+    "with": "",
     "kingdom_hall": "",
     "description": ""
   },
@@ -804,6 +819,7 @@
     "last_role": "",
     "never_role": "",
     "near": "",
+    "free": "",
     "rest": "",
     "over_limit": "",
     "assisted": "",

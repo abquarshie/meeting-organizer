@@ -2,7 +2,7 @@
 import { getTranslations } from "next-intl/server";
 import { attempt, convertOn, logChange, needId, ok, Refusal, setSetting, strings } from "@/lib/action";
 import { requireSignIn } from "@/lib/auth";
-import { APPOINTMENTS, CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
+import { APPOINTED_ROLES, APPOINTMENTS, CATEGORIES, GROUPS, PRIVILEGES } from "@/lib/constants";
 import { addDays, isISODate, today } from "@/lib/dates";
 import { prisma } from "@/lib/db";
 import { letterSubstitutes, nfc } from "@/lib/text";
@@ -20,10 +20,12 @@ async function clean(input: PersonInput) {
   const name = letterSubstitutes(nfc(input.name), convert);
   if (!name) throw new Refusal(t("need_name"));
   if (!(CATEGORIES as readonly string[]).includes(input.gender)) throw new Refusal(t("need_category"));
-  const privileges = PRIVILEGES.filter((p) => strings(input.privileges).includes(p));
   const groups: string[] = GROUPS.filter((g) => strings(input.groups).includes(g));
   // only a brother can be appointed; a sister's appointment is dropped
   const appointed = input.gender === "Brother" ? APPOINTMENTS.find((a) => a === input.appointment) : undefined;
+  // and only an appointed brother keeps a privilege kept for elders and servants
+  const privileges = PRIVILEGES.filter((p) => strings(input.privileges).includes(p)
+    && (appointed || !APPOINTED_ROLES.includes(p)));
   if (appointed) groups.push(appointed);
   const family = input.family ? letterSubstitutes(nfc(input.family), convert) || null : null;
   return { name, gender: input.gender, privileges: privileges.join(", "), groups: groups.join(", "), family };

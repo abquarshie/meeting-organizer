@@ -161,7 +161,7 @@ def test_dangme_titles_get_the_right_roles(core):
         1: "Treasures Talk", 2: "Spiritual Gems", 3: "Bible Reading",
         4: "Initial Presentation",      # Moo Je Ní Sɛɛmi Sisi
         5: "Initial Presentation",      # following up
-        6: "Initial Presentation",      # Mɛni O Ma De?
+        6: "What Would You Say",        # Mɛni O Ma De? (elders and servants)
         7: "Making Disciples",          # Moo Pee Nihi Kaseli
         8: "Explaining Beliefs",        # Tsɔɔ Níhi Nɛ O Heɔ Yeɔ Mi
         9: "Student Talk",              # Munyu Tumi

@@ -140,25 +140,33 @@
     "pill_not_created": "{count, plural, one {# workbook week not created} other {# workbook weeks not created}}",
     "open": "Open",
     "assistant_needed": "assistant needed",
-    "is_event_hint": "Is one of these an assembly or convention week? Mark it under <link>Settings → Assemblies & conventions</link>."
+    "is_event_hint": "Is one of these an assembly, convention or Memorial week? Mark it under <link>Settings → Assemblies, conventions & the Memorial</link>."
   },
   "event": {
     "any_day": "Any day in the week",
+    "memorial_day": "Date of the Memorial",
     "kind": "Kind of week",
     "preview": "{week} will show {label} (in {language}: {label_other})",
+    "memorial_weekday": "On a weekday: {week} has no midweek meeting; it shows {label} (in {language}: {label_other}).",
+    "memorial_weekend": "On a weekend: the midweek meeting that week goes on as usual, so nothing changes here.",
     "already_saved": "Already saved that week: {meetings}. Marking the week clears them.",
+    "already_saved_memorial": "Already saved that week: {meetings}. Marking the Memorial clears it.",
     "clear_them": "Clear them (to bring one back later, remove the mark, then use Undo on Edit a week)",
     "mark": "Mark as {kind} week",
+    "mark_memorial": "Mark the Memorial",
     "marked": "{kind} week marked",
+    "memorial_marked": "Memorial marked",
     "unknown": "Unknown kind of week: {kind}"
   },
   "sched": {
     "title": "Edit a week",
     "sub": "Pick a date, then fill each part. Only eligible people are listed.",
     "meeting_date": "Meeting date",
+    "another_day": "Another day…",
     "in_other_language": "In {language}:",
     "event_week": "This week is marked as an assembly or convention week, so there is no midweek meeting to schedule.",
-    "event_undo": "To schedule it after all, remove the mark under Settings → Assemblies & conventions. A meeting cleared when the week was marked can then be brought back with Undo on this page.",
+    "memorial_week": "The Memorial falls on a weekday this week, so there is no midweek meeting to schedule.",
+    "event_undo": "To schedule it after all, remove the mark under Settings → Assemblies, conventions & the Memorial. A meeting cleared when the week was marked can then be brought back with Undo on this page.",
     "no_people": "Add participants on the People page first.",
     "no_workbook_week": "No workbook week covers {date}. Check the week dates on the Workbook page, or pick the week yourself below.",
     "workbook_differs": "The saved schedule has {saved} numbered part(s), but the workbook week {week} has {count}, or the titles differ. Tick the box below to switch to the workbook parts; names carry over where the part number and role match.",
@@ -235,6 +243,7 @@
     "mixed": "“{part}”: student and assistant are in different categories and not family.",
     "suspended": "{name} is suspended but still assigned.",
     "many_parts": "{name} has {count} parts in this meeting: {parts}",
+    "both_prayers": "{name} has both prayers in this meeting.",
     "too_soon": "{name} had “{part}” {when} ({date}) — someone else would usually take it this week.",
     "also_has": "{name} already has “{part}” {when} ({date}) as well.",
     "whole_number": "“{part}”: the {field} should be a whole number, but it is {value}.",
@@ -340,6 +349,7 @@
     "new_family": "…or start a new family",
     "family_ph": "e.g. Mensah family",
     "privileges": "Privileges",
+    "appointed_hint": "What Would You Say (Mɛni O Ma De?) appears here once he is marked as an elder or ministerial servant.",
     "active": "Active (shown when assigning parts)",
     "add": "Add participant",
     "added": "Added {name}.",
@@ -563,8 +573,8 @@
     "rotation_days": "Days before someone may take the same part again",
     "rotation_hint": "Suggest and the red \"too soon\" marker use this many days since someone's last turn at a part. The rest of the colour-coding doesn't change; this only moves where the red/green line falls.",
     "rotation_range": "Use a number from 1 to 90 (the default is {default}).",
-    "events": "Assemblies & conventions",
-    "events_hint": "A week with a circuit assembly or a convention has no midweek meeting. Marked here, it shows its own label everywhere that week appears, and is never offered as a schedule to create.",
+    "events": "Assemblies, conventions & the Memorial",
+    "events_hint": "A week with a circuit assembly or a convention has no midweek meeting, nor does a week when the Memorial falls on a weekday. Marked here, it shows its own label everywhere that week appears, and is never offered as a schedule to create.",
     "log_empty": "No changes recorded yet.",
     "col_when": "When",
     "col_what": "What",
@@ -585,7 +595,7 @@
     "away_changed": "Away dates changed",
     "days_changed": "Meeting days changed",
     "rotation_changed": "Rotation rest period changed",
-    "event_removed": "Assembly/convention week removed",
+    "event_removed": "Assembly, convention or Memorial removed",
     "form_saved": "Blank form saved",
     "times_changed": "Calendar times changed",
     "schedule_saved": "Schedule saved",
@@ -694,7 +704,9 @@
     "living": "Living Part",
     "cbs": "Bible Study Conductor",
     "reader": "Reader",
-    "aux_counselor": "Aux Classroom Counselor"
+    "aux_counselor": "Aux Classroom Counselor",
+    "what_would_you_say": "What Would You Say",
+    "local_needs": "Local Needs"
   },
   "part": {
     "opening_prayer": "Opening Prayer",
@@ -726,8 +738,10 @@
   "ev": {
     "assembly": "Circuit Assembly",
     "convention": "Convention",
+    "memorial": "Memorial",
     "assembly_week": "Assembly Week",
-    "convention_week": "Convention Week"
+    "convention_week": "Convention Week",
+    "memorial_week": "Memorial Week"
   },
   "doc": {
     "midweek_title": "Midweek Meeting",
@@ -774,6 +788,7 @@
   "cal": {
     "title": "Meeting assignments: {name}",
     "assisting": "Assisting {name}: {part}",
+    "with": "{part}, with {name}",
     "kingdom_hall": "Kingdom Hall",
     "description": "{meeting}{congregation}: {part}."
   },
@@ -804,6 +819,7 @@
     "last_role": "last had this part {when}",
     "never_role": "hasn't had this part yet",
     "near": "everyone free has another part within a week",
+    "free": "everyone free already has a part in this meeting",
     "rest": "nobody else qualified had a rest from it",
     "over_limit": "over their monthly limit, nobody else was free",
     "assisted": "assistant last assisted {when}",

@@ -38,7 +38,10 @@ def test_family_assistant_and_suggest(core, people):
     picks = core.suggest_assignments(slots, students, away, date.today().isoformat())
     chosen = [p for pair in picks.values() for p in pair if p]
     assert people["Kofi Mensah"] not in chosen
-    assert len(chosen) == len(set(chosen))       # nobody twice
+    # nobody twice, a prayer apart (prayers sit outside the one-part rule)
+    parts = [p for i, pair in picks.items() if slots[i]["role"] != "Prayer" for p in pair if p]
+    prayers = [picks[i][0] for i in picks if slots[i]["role"] == "Prayer" and picks[i][0]]
+    assert len(parts) == len(set(parts)) and len(prayers) == len(set(prayers))
 
 
 def test_backup_round_trip(core, people):
@@ -675,11 +678,11 @@ def test_rest_period_counts_both_neighbouring_weeks(core, people):
 def test_duplicates_in_one_meeting_are_flagged_on_every_part(core, people):
     kofi = people["Kofi Mensah"]
     slots = core.build_midweek_slots(core.default_midweek_parts())
-    prayer = next(i for i, s in enumerate(slots) if s["title"] == "Opening Prayer")
-    issues = core.assignment_issues(slots, {0: (kofi, None), prayer: (kofi, None)},
+    talk = next(i for i, s in enumerate(slots) if s["role"] == "Treasures Talk")
+    issues = core.assignment_issues(slots, {0: (kofi, None), talk: (kofi, None)},
                                     core.get_students(), "2026-10-21", core.MIDWEEK)
     double = [x for x in issues if "has 2 parts in this meeting" in x["text"]]
-    assert len(double) == 1 and double[0]["slots"] == [0, prayer]
+    assert len(double) == 1 and double[0]["slots"] == [0, talk]
     assert double[0]["level"] == "warning"
 
     ministry = next(i for i, s in enumerate(slots) if s["needs_assistant"])
@@ -792,9 +795,9 @@ def test_no_parts_two_weeks_running(core, people):
     can take it; the week after counts too."""
     _one_part(core, "2027-02-03", "Bible Reading", people["Nii Tetteh"])
     _one_part(core, "2027-02-10", "Bible Reading", people["Nii Tetteh"])
-    _one_part(core, "2027-02-24", "Prayer", people["Kofi Mensah"])
+    _one_part(core, "2027-02-24", "Treasures Talk", people["Kofi Mensah"])
     picks = core.suggest_assignments(_chair_only(core), core.get_students(), set(), "2027-03-03")
-    assert picks[0][0] == people["Nii Tetteh"]          # Kofi prayed last week
+    assert picks[0][0] == people["Nii Tetteh"]          # Kofi had a talk last week
 
 
 def test_a_monthly_limit_is_kept(core, people):
@@ -891,3 +894,104 @@ def test_people_set_apart_are_not_paired(core):
                                     core.MIDWEEK)
     assert any("not to be paired" in x["text"] for x in issues)
     assert set(ids.values()) >= {student, again[1]}
+
+
+def test_prayers_sit_outside_the_one_part_a_week_rule(core):
+    """A prayer doesn't block another part, another part doesn't block a
+    prayer, and the two prayers of one meeting go to two brothers."""
+    for name in ("Ato", "Kwesi"):
+        core.add_student(name, "Brother", ["Chairman", "Prayer", "Treasures Talk"])
+    ids = _ids(core)
+    # Ato prayed last week; Kwesi gave a talk last week
+    _one_part(core, "2027-06-09", "Prayer", ids["Ato"])
+    _one_part(core, "2027-06-09", "Treasures Talk", ids["Kwesi"])
+    students = core.get_students()
+    students = students[students["name"].isin(["Ato", "Kwesi"])]
+    # the prayer last week doesn't keep Ato off the chairman this week
+    chair = core.suggest_assignments(_only(core, "Chairman"), students, set(), "2027-06-16")
+    assert chair[0][0] == ids["Ato"]
+
+    slots = [s for s in core.build_midweek_slots(core.default_midweek_parts())
+             if s["role"] in ("Chairman", "Prayer")]
+    why = {}
+    picks = core.suggest_assignments(slots, students, set(), "2027-06-16", reasons=why, locale="en")
+    prayers = [picks[i][0] for i, s in enumerate(slots) if s["role"] == "Prayer"]
+    chairman = next(picks[i][0] for i, s in enumerate(slots) if s["role"] == "Chairman")
+    assert len(prayers) == 2 and len(set(prayers)) == 2          # two brothers
+    assert chairman in prayers                                    # only two to go round
+    assert any("already has a part in this meeting" in t for t in why.values())
+
+    # warnings: a prayer beside another part is fine, both prayers is not
+    full = core.build_midweek_slots(core.default_midweek_parts())
+    opening = next(i for i, s in enumerate(full) if s["title"] == "Opening Prayer")
+    closing = next(i for i, s in enumerate(full) if s["title"] == "Closing Prayer")
+    texts = [x["text"] for x in core.assignment_issues(
+        full, {0: (ids["Ato"], None), opening: (ids["Ato"], None)}, core.get_students(),
+        "2027-06-16", core.MIDWEEK, locale="en")]
+    assert not any("parts in this meeting" in t for t in texts)
+    texts = [x["text"] for x in core.assignment_issues(
+        full, {opening: (ids["Ato"], None), closing: (ids["Ato"], None)}, core.get_students(),
+        "2027-06-16", core.MIDWEEK, locale="en")]
+    assert any("both prayers" in t for t in texts)
+
+
+def test_what_would_you_say_is_for_elders_and_servants_only(core):
+    """"Mɛni O Ma De?" goes to an elder or a ministerial servant with the
+    privilege, has no assistant, and is held in both halls."""
+    core.add_student("Elder Ato", "Brother", ["What Would You Say"], groups=["Elder"])
+    core.add_student("Servant Yaw", "Brother", ["What Would You Say"], groups=["Ministerial servant"])
+    core.add_student("Kwesi", "Brother", ["What Would You Say", "Student Talk"])
+    ids = _ids(core)
+    who = set(core.eligible_ids("What Would You Say", core.get_students()))
+    assert {ids["Elder Ato"], ids["Servant Yaw"]} <= who and ids["Kwesi"] not in who
+
+    slot = core.make_slot("Mɛni O Ma De?", core.infer_role("Mɛni O Ma De?", "Ministry"), "Ministry", 6, 4)
+    assert slot["role"] == "What Would You Say"
+    assert not slot["needs_assistant"] and not slot["student_part"]
+    assert len([s for s in core.apply_aux([slot], True) if s["role"] == "What Would You Say"]) == 2
+    picks = core.suggest_assignments([slot], core.get_students(), set(), "2027-06-16")
+    assert picks[0][0] in (ids["Elder Ato"], ids["Servant Yaw"]) and picks[0][1] is None
+
+
+def test_local_needs_is_for_elders_only(core):
+    """Local Needs ("Asafo ɔ Mi Hiami Níhi") goes to an elder, with no
+    privilege to tick; a servant or a brother with Living Part doesn't."""
+    core.add_student("Elder Ato", "Brother", [], groups=["Elder"])
+    core.add_student("Servant Yaw", "Brother", ["Living Part"], groups=["Ministerial servant"])
+    core.add_student("Kwesi", "Brother", ["Living Part"])
+    ids = _ids(core)
+    assert core.infer_role("Asafo ɔ Mi Hiami Níhi", "Living") == "Local Needs"
+    assert core.infer_role("Local Needs", "Living") == "Local Needs"
+    assert core.eligible_ids("Local Needs", core.get_students()) == [ids["Elder Ato"]]
+
+    # a workbook stored when it was a Living Part is read with the new role
+    old = core.make_slot("Asafo ɔ Mi Hiami Níhi", "Living Part", "Living", 7, 15)
+    core.save_workbook({"Week 1": {"parts": [old], "songs": [], "gaps": []}}, "old.pdf")
+    slots = core.build_midweek_slots(core.load_workbook()[0]["Week 1"]["parts"])
+    slot = next(s for s in slots if s["title"] == "Asafo ɔ Mi Hiami Níhi")
+    assert slot["role"] == "Local Needs"
+    picks = core.suggest_assignments([slot], core.get_students(), set(), "2027-06-16")
+    assert picks[0][0] == ids["Elder Ato"]
+
+
+def test_a_weekday_memorial_takes_the_meeting(core):
+    core.mark_event_week("2027-03-23", "memorial")          # a Tuesday
+    assert core.event_for("2027-03-24") == "memorial"
+    assert core.is_no_meeting("2027-03-24")
+    assert "2027-03-22" in core.event_weeks()
+    assert core.event_label("2027-03-24", "English") == "Memorial Week"
+    core.mark_event_week("2028-04-08", "memorial")          # a Saturday: the meeting goes on
+    assert core.event_for("2028-04-05") is None
+    assert "2028-04-03" not in core.event_weeks()
+
+
+def test_old_data_is_cleared_once_a_day(core, people):
+    kofi = people["Kofi Mensah"]
+    _one_part(core, "2024-01-03", "Chairman", kofi)
+    _one_part(core, "2026-11-04", "Chairman", kofi)
+    core.set_unavailable(kofi, ["2026-11-01"])
+    out = core.tidy_old_data("2026-12-17")
+    assert out.get("meetings")
+    dates = set(core.get_schedules()["meeting_date"].astype(str))
+    assert "2024-01-03" not in dates and "2026-11-04" in dates
+    assert core.tidy_old_data("2026-12-17") == {}             # once a day

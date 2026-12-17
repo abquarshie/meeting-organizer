@@ -84,7 +84,8 @@ ROLE_KEYS = {
     "Spiritual Gems": "role.gems", "Bible Reading": "role.bible_reading", "Initial Presentation": "role.initial",
     "Making Disciples": "role.disciples", "Explaining Beliefs": "role.beliefs", "Student Talk": "role.student_talk",
     "Living Part": "role.living", "Bible Study Conductor": "role.cbs", "Reader": "role.reader",
-    "Aux Classroom Counselor": "role.aux_counselor",
+    "Aux Classroom Counselor": "role.aux_counselor", "What Would You Say": "role.what_would_you_say",
+    "Local Needs": "role.local_needs",
 }
 SECTION_KEYS = {
     "Opening": "sec.opening", "Treasures": "sec.treasures", "Ministry": "sec.ministry", "Living": "sec.living",

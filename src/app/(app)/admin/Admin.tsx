@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { removeEventWeek, removeTemplate, saveMeetingDay, savePrinting, saveRotation } from "@/actions/settings";
+import { removeEventWeek, removeTemplate, saveMeetingDay, saveMonthLimits, savePrinting, saveRotation } from "@/actions/settings";
 import { Icon } from "@/components/icons";
 import { MarkEventWeek, type EventWords } from "@/components/MarkEventWeek";
 import { download, pyUpload } from "@/components/py";
@@ -102,8 +102,9 @@ export function Backup() {
   );
 }
 
-export function Settings({ congregation, ownerName, useAux, convert, midweek, gap, events, words, locale }: {
+export function Settings({ congregation, ownerName, useAux, convert, midweek, gap, limits, events, words, locale }: {
   congregation: string; ownerName: string; useAux: boolean; convert: boolean; midweek: string; gap: number;
+  limits: [number, number];
   events: { id: number; text: string }[]; words: EventWords; locale: string;
 }) {
   const t = useTranslations();
@@ -112,6 +113,7 @@ export function Settings({ congregation, ownerName, useAux, convert, midweek, ga
   const [p, setP] = useState({ congregation, ownerName, useAux, convert });
   const [day, setDay] = useState(midweek);
   const [rest, setRest] = useState(gap);
+  const [most, setMost] = useState(limits);
   return (
     <>
       <form className="card form" onSubmit={(e) => {
@@ -139,6 +141,19 @@ export function Settings({ congregation, ownerName, useAux, convert, midweek, ga
         <label className="check"><input type="checkbox" checked={p.useAux} onChange={(e) => setP({ ...p, useAux: e.target.checked })} />
           {t("admin.aux_default")}</label>
         <button className="btn primary w-fit" disabled={busy}>{t("common.save")}</button>
+      </form>
+      <form className="card form" onSubmit={(e) => { e.preventDefault(); act(() => saveMonthLimits(most[0], most[1])); }}>
+        <h2 className="m-0 text-base font-semibold">{t("admin.month_title")}</h2>
+        <div className="caption mt-0">{t("admin.month_hint")}</div>
+        <div className="row2">
+          <label className="field"><span>{t("admin.month_appointed")}</span>
+            <input type="number" className="input" min={1} max={10} value={most[0]} onChange={(e) => setMost([Number(e.target.value), most[1]])} />
+          </label>
+          <label className="field"><span>{t("admin.month_others")}</span>
+            <input type="number" className="input" min={1} max={10} value={most[1]} onChange={(e) => setMost([most[0], Number(e.target.value)])} />
+          </label>
+        </div>
+        <button className="btn w-fit" disabled={busy}>{t("common.save")}</button>
       </form>
       <details className="card" open={events.length > 0}>
         <summary>{t("admin.events")}{events.length ? ` (${events.length})` : ""}</summary>

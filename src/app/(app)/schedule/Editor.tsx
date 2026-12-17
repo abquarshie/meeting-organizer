@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { PersonPicker } from "@/components/PersonPicker";
 import { py } from "@/components/py";
 import { Confirm } from "@/components/Sheet";
 import { Bar, Note } from "@/components/ui";
@@ -332,11 +333,10 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
             ))}
           </div>
         ) : null}
-        <select className="input" aria-label={data!.slotLabels[i]} value={p.sid ?? ""}
-          onChange={(e) => setPick(i, { sid: e.target.value ? Number(e.target.value) : null })}>
-          <option value="">{t("common.unassigned")}</option>
-          {ids.map((id) => <option key={id} value={id}>{opt.labels[id] ?? people[id]?.name}</option>)}
-        </select>
+        <PersonPicker ariaLabel={data!.slotLabels[i]} value={p.sid} ids={ids} none={t("common.unassigned")}
+          search={t("sched.search")} empty={t("sched.no_match")}
+          label={(id) => opt.labels[id] ?? people[id]?.name ?? ""} name={(id) => people[id]?.name ?? ""}
+          onChange={(sid) => setPick(i, { sid })} />
         {gone ? <div className="msg hint">{t("sched.gone", { name: people[p.sid!]?.name ?? t("sched.this_person") })}</div> : null}
       </div>
     );
@@ -351,11 +351,10 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
         {main}
         <div className="grid gap-1.5 self-end">
           <span className="slot-title sm:hidden">{t("sched.assistant")}</span>
-          <select className="input" aria-label={t("sched.assistant_for", { part: data!.slotLabels[i] })} value={p.aid ?? ""}
-            onChange={(e) => setPick(i, { aid: e.target.value ? Number(e.target.value) : null })}>
-            <option value="">{t("common.unassigned")}</option>
-            {pool.map((id) => <option key={id} value={id}>{data!.assistantLabels[id] ?? people[id]?.name}</option>)}
-          </select>
+          <PersonPicker ariaLabel={t("sched.assistant_for", { part: data!.slotLabels[i] })} value={p.aid} ids={pool}
+            none={t("common.unassigned")} search={t("sched.search")} empty={t("sched.no_match")}
+            label={(id) => data!.assistantLabels[id] ?? people[id]?.name ?? ""} name={(id) => people[id]?.name ?? ""}
+            onChange={(aid) => setPick(i, { aid })} />
         </div>
       </div>
     );

@@ -61,6 +61,20 @@ export async function saveRotation(days: number) {
   });
 }
 
+export async function saveMonthLimits(appointed: number, others: number) {
+  return attempt(async () => {
+    const t = await getTranslations();
+    const a = Math.round(Number(appointed)), o = Math.round(Number(others));
+    for (const n of [a, o]) if (!Number.isFinite(n) || n < 1 || n > 10) throw new Refusal(t("admin.month_range"));
+    await prisma.$transaction(async (tx) => {
+      await setSetting("month_limit_appointed", String(a), tx);
+      await setSetting("month_limit_others", String(o), tx);
+    });
+    await logChange(t("admin.month_saved"), `${t("admin.month_appointed")} ${a}, ${t("admin.month_others")} ${o}`);
+    return ok(t("common.saved"));
+  });
+}
+
 export async function removeEventWeek(id: number) {
   return attempt(async () => {
     const t = await getTranslations();

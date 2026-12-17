@@ -4,11 +4,11 @@
  * apps in this family (Susu, Assembly Portal), so they read as one set. Pages use Tailwind utilities (bg-surface,
  * text-muted…); the building blocks repeated on every form (buttons, inputs, cards, tables) are named classes below. */
 :root {
-  /* macOS system colours: window grey, white grouped boxes, and the system purple accent (the Organizer's colour) */
+  /* macOS system colours: window grey, white grouped boxes, and the muted violet accent of the JW Library app (the Organizer's colour) */
   --bg: #f5f5f7; --surface: #ffffff; --subtle: #f0f0f2; --line: rgb(0 0 0 / .09); --line-strong: rgb(0 0 0 / .16);
   --ink: #1d1d1f; --muted: #6e6e73; --faint: #8e8e93;
-  --brand: #8a3fb8; --brand-ink: #7a35a3; --brand-soft: rgb(175 82 222 / .12); --on-brand: #ffffff;
-  --hero-a: #6b2c93; --hero-b: #a95bd6;
+  --brand: #5c4d8a; --brand-ink: #4e4178; --brand-soft: rgb(92 77 138 / .1); --on-brand: #ffffff;
+  --hero-a: #3f345f; --hero-b: #6d5e9e;
   --ok: #1f8a3b; --ok-soft: rgb(52 199 89 / .14); --bad: #d70015; --bad-soft: rgb(255 59 48 / .1); --warn: #b25000; --warn-soft: rgb(255 149 0 / .14);
   --sidebar: rgb(232 232 237 / .72); --chrome: rgb(246 246 248 / .8); --select: rgb(0 0 0 / .07);
   color-scheme: light;
@@ -18,8 +18,8 @@
   :root:not([data-theme="light"]) {
     --bg: #1e1e1e; --surface: #2a2a2c; --subtle: #323234; --line: rgb(255 255 255 / .09); --line-strong: rgb(255 255 255 / .17);
     --ink: #f5f5f7; --muted: #a1a1a6; --faint: #7c7c80;
-    --brand: #a54fd6; --brand-ink: #d08af5; --brand-soft: rgb(191 90 242 / .2); --on-brand: #ffffff;
-    --hero-a: #4e1f6e; --hero-b: #8a3fb8;
+    --brand: #7d6eb3; --brand-ink: #b3a7db; --brand-soft: rgb(140 125 190 / .2); --on-brand: #ffffff;
+    --hero-a: #2e2648; --hero-b: #5c4d8a;
     --ok: #32d74b; --ok-soft: rgb(50 215 75 / .15); --bad: #ff453a; --bad-soft: rgb(255 69 58 / .15); --warn: #ffb340; --warn-soft: rgb(255 159 10 / .15);
     --sidebar: rgb(40 40 42 / .72); --chrome: rgb(36 36 38 / .8); --select: rgb(255 255 255 / .1);
     color-scheme: dark;
@@ -28,8 +28,8 @@
 :root[data-theme="dark"] {
   --bg: #1e1e1e; --surface: #2a2a2c; --subtle: #323234; --line: rgb(255 255 255 / .09); --line-strong: rgb(255 255 255 / .17);
   --ink: #f5f5f7; --muted: #a1a1a6; --faint: #7c7c80;
-  --brand: #a54fd6; --brand-ink: #d08af5; --brand-soft: rgb(191 90 242 / .2); --on-brand: #ffffff;
-  --hero-a: #4e1f6e; --hero-b: #8a3fb8;
+  --brand: #7d6eb3; --brand-ink: #b3a7db; --brand-soft: rgb(140 125 190 / .2); --on-brand: #ffffff;
+  --hero-a: #2e2648; --hero-b: #5c4d8a;
   --ok: #32d74b; --ok-soft: rgb(50 215 75 / .15); --bad: #ff453a; --bad-soft: rgb(255 69 58 / .15); --warn: #ffb340; --warn-soft: rgb(255 159 10 / .15);
   --sidebar: rgb(40 40 42 / .72); --chrome: rgb(36 36 38 / .8); --select: rgb(255 255 255 / .1);
   color-scheme: dark;
@@ -98,8 +98,10 @@
   /* section tabs: a pill track, the chosen one lifted */
   .tabs, .segmented { @apply flex w-full max-w-full gap-px overflow-x-auto rounded-[8px] bg-[var(--select)] p-[2px] sm:w-fit; scrollbar-width: none; }
   .tabs { @apply mb-5; }
-  .tabs a, .tabs button, .segmented a { @apply flex-1 cursor-pointer rounded-[6px] border-0 bg-transparent px-3.5 py-1.5 text-center text-sm font-medium whitespace-nowrap text-ink/80 no-underline transition-colors hover:text-ink sm:flex-none; }
-  .tabs [aria-current="page"], .segmented [aria-current="page"] { @apply bg-surface text-ink; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .12); }
+  /* tabs you can press are in the accent colour (as iOS tints whatever is tappable) and light up on hover; the
+     one you are on is a raised white segment in bold ink */
+  .tabs a, .tabs button, .segmented a { @apply flex-1 cursor-pointer rounded-[6px] border-0 bg-transparent px-3.5 py-1.5 text-center text-sm font-medium whitespace-nowrap text-brand-ink no-underline transition-colors hover:bg-brand-soft sm:flex-none; }
+  .tabs [aria-current="page"], .segmented [aria-current="page"] { @apply bg-surface font-semibold text-ink hover:bg-surface; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .12); }
 
   /* ---- the hero card at the top of Home ---- */
   .hero { @apply relative isolate overflow-hidden rounded-[14px] p-5 text-white shadow-card md:p-7;
@@ -179,8 +181,8 @@
   .btn.small svg { @apply size-4; }
   .btns { @apply flex flex-wrap items-center gap-2; }
   .seg { @apply inline-grid auto-cols-fr grid-flow-col rounded-[8px] bg-[var(--select)] p-[2px]; }
-  .seg button { @apply grid cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent px-3 py-1.5 text-sm font-medium text-ink/80 transition-colors hover:text-ink; }
-  .seg button[aria-pressed="true"] { @apply bg-surface text-ink; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .12); }
+  .seg button { @apply grid cursor-pointer place-items-center rounded-[6px] border-0 bg-transparent px-3 py-1.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-soft; }
+  .seg button[aria-pressed="true"] { @apply bg-surface font-semibold text-ink hover:bg-surface; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .12); }
 
   /* ---- dialog (a bottom sheet on phones) ---- */
   dialog.sheet { @apply m-auto w-full max-w-[min(520px,100vw)] border-0 bg-transparent p-0 text-ink max-md:mb-0 max-md:max-w-full; }

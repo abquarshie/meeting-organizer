@@ -13,6 +13,7 @@ import psycopg
 import streamlit as st
 
 from constants import (
+    APPOINTMENTS,
     ASSIST_POINTS,
     EVENT_KINDS,
     GROUPS,
@@ -23,6 +24,7 @@ from constants import (
     ROTATING_STUDENT_ROLES,
     SAME_ROLE_GAP_DAYS,
     STUDENT_ROLES,
+    TITLED_ROLES,
     TRANSLATIONS,
 )
 from i18n import t as _t, ui
@@ -365,6 +367,10 @@ def _students(schema_name):
     df["privilege_list"] = df["privileges"].apply(lambda v: parse_privileges(text(v)))
     df["group_list"] = df["groups"].apply(
         lambda v: [g.strip() for g in text(v).split(",") if g.strip() in GROUPS])
+    df["appointed"] = df["groups"].apply(
+        lambda v: any(g.strip() in APPOINTMENTS for g in text(v).split(","))).astype(bool)
+    df["elder"] = df["groups"].apply(
+        lambda v: any(g.strip() == "Elder" for g in text(v).split(","))).astype(bool)
     df["family"] = pd.Series([nfc(text(v)) or None for v in df["family"]],
                              index=df.index, dtype=object)
     return df
@@ -577,6 +583,8 @@ def load_schedule(meeting_date, meeting_type, schedules_df=None):
     slots, picks = [], {}
     for _, r in rows.iterrows():
         role = r["role"] or infer_role(r["part_name"])
+        if infer_role(r["part_name"]) in TITLED_ROLES:   # saved before it had its own role
+            role = infer_role(r["part_name"])
         part_no = int(r["part_no"]) if pd.notna(r["part_no"]) else None
         minutes = int(r["minutes"]) if pd.notna(r["minutes"]) else None
         section = r["section"] or default_section(role, meeting_type)
@@ -1209,11 +1217,27 @@ def is_no_meeting(meeting_date):
     return event_for(meeting_date) is not None
 
 
+def _weekday(iso):
+    return datetime.strptime(str(iso)[:10], "%Y-%m-%d").date().weekday()
+
+
+def _weekday_memorial(start, meeting_date):
+    """True if a Memorial on `start` falls on a weekday of this date's week:
+    it takes the place of that week's midweek meeting. On a weekend it
+    changes nothing here."""
+    return _weekday(start) < 5 and week_start(start) == week_start(meeting_date)
+
+
 def event_for(meeting_date):
-    """"assembly" or "convention" if this date falls in such a week, else None."""
-    d = str(meeting_date)
+    """"assembly" or "convention" if this date falls in such a week;
+    "memorial" if the Memorial falls on a weekday of its week (no midweek
+    meeting that week); else None."""
+    d = str(meeting_date)[:10]
     for _, start, end, _, kind in get_no_meeting_periods():
-        if start <= d <= end:
+        if kind == "memorial":
+            if _weekday_memorial(start, d):
+                return "memorial"
+        elif start <= d <= end:
             return kind if kind in EVENT_KINDS else "assembly"
     return None
 
@@ -1233,9 +1257,14 @@ def event_label(meeting_date, language="English"):
 
 def event_weeks():
     """{Monday (ISO): kind} for every week marked as an assembly or
-    convention, whatever its recorded range."""
+    convention, whatever its recorded range, and every week of a weekday
+    Memorial (it has no midweek meeting)."""
     out = {}
     for _, start, end, _, kind in get_no_meeting_periods():
+        if kind == "memorial":
+            if _weekday(start) < 5:
+                out.setdefault(week_start(start).isoformat(), "memorial")
+            continue
         day = datetime.strptime(start, "%Y-%m-%d").date()
         last = datetime.strptime(end, "%Y-%m-%d").date()
         while day <= last:
@@ -1264,6 +1293,8 @@ def mark_event_week(day, kind):
     """
     if kind not in EVENT_KINDS:
         raise ValueError(ui("event.unknown", kind=kind))
+    if kind == "memorial":
+        return mark_memorial(day)
     monday = week_start(day)
     sunday = monday + timedelta(days=6)
     cleared = meetings_in_week(monday)
@@ -1282,6 +1313,28 @@ def mark_event_week(day, kind):
     return cleared
 
 
+
+def mark_memorial(day):
+    """Record the Memorial's date. On a weekday it clears that week's midweek
+    meeting (snapshotted first, so Undo brings it back); on a weekend nothing
+    is cleared: the midweek meeting goes on as usual."""
+    day = as_date(day)
+    monday = week_start(day)
+    sunday = monday + timedelta(days=6)
+    cleared = [] if day.weekday() >= 5 else meetings_in_week(monday)
+    for meeting_date, meeting_type in cleared:
+        delete_schedule(meeting_date, meeting_type)
+    with get_conn() as conn:
+        conn.execute("DELETE FROM no_meeting_periods WHERE kind = 'memorial' AND start_date >= ? "
+                     "AND end_date <= ?", (monday.isoformat(), sunday.isoformat()))
+        conn.execute(
+            "INSERT INTO no_meeting_periods (start_date, end_date, note, kind) "
+            "VALUES (?, ?, ?, ?)",
+            (day.isoformat(), day.isoformat(), _t("ev.memorial", "en"), "memorial"))
+    _forget_no_meeting()
+    log_change(ui("event.memorial_marked"),
+               f"{day}" + (ui("month.cleared", count=len(cleared)) if cleared else ""))
+    return cleared
 
 
 def delete_no_meeting_period(period_id):
@@ -1309,3 +1362,43 @@ def apply_letter_substitutes(text):
     # standalone N -> ŋ only when clearly mid-word (letter on both sides)
     result = re.sub(r"(?<=[A-Za-zɛɔŋ])N(?=[a-zɛɔŋ])", "ŋ", result)
     return result
+
+
+# =============================================================================
+# CLEARING OLD DATA
+# =============================================================================
+LOG_KEEP_DAYS = 183         # the change log: about six months
+MEETINGS_KEEP_DAYS = 365    # saved meetings, and assembly/convention/Memorial marks: a year
+
+
+def tidy_old_data(today=None):
+    """Delete what is no longer needed, at most once a day: change-log entries
+    older than six months, meetings (and their marks) older than a year, and
+    away dates already past. Suggest looks back about two months, so a year
+    of meetings is plenty. Returns {table: rows deleted}."""
+    today = as_date(today) if today else date.today()
+    if get_setting("last_tidy", "") == today.isoformat():
+        return {}
+    log_cut = (today - timedelta(days=LOG_KEEP_DAYS)).isoformat()
+    meet_cut = (today - timedelta(days=MEETINGS_KEEP_DAYS)).isoformat()
+    now = today.isoformat()
+    steps = [
+        ("change log", "DELETE FROM audit_log WHERE ts < ?", log_cut),
+        ("meetings", "DELETE FROM schedules WHERE meeting_date < ?", meet_cut),
+        ("meeting details", "DELETE FROM meetings WHERE meeting_date < ?", meet_cut),
+        ("undo history", "DELETE FROM snapshots WHERE meeting_date < ?", meet_cut),
+        ("event marks", "DELETE FROM no_meeting_periods WHERE end_date < ?", meet_cut),
+        ("away dates", "DELETE FROM unavailable WHERE meeting_date < ?", now),
+    ]
+    out = {}
+    with get_conn() as conn:
+        for name, sql, cut in steps:
+            n = conn.execute(sql, (cut,)).rowcount or 0
+            if n > 0:
+                out[name] = n
+    set_setting("last_tidy", now)
+    if out:
+        for forget in (_forget_schedules, _forget_no_meeting, _forget_unavailable):
+            forget()
+        log_change("Old data cleared", ", ".join(f"{n} {name}" for name, n in out.items()))
+    return out

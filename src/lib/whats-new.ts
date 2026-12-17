@@ -7,6 +7,22 @@ export type News = { id: number; date: string; en: NewsText; ada?: NewsText };
 
 export const NEWS: News[] = [
   {
+    id: 5, date: "2026-12-17",
+    en: {
+      title: "Prayers, Mɛni O Ma De?, Local Needs, the Memorial and a calmer colour",
+      items: [
+        "Prayers no longer count toward the one-part-a-week rule. A brother with a prayer can still get another part, and the other way round. Suggest gives prayers to brothers who are free in that meeting first, and the opening and closing prayers go to different brothers.",
+        "Mɛni O Ma De? (What Would You Say) is for elders and ministerial servants who have that privilege on People. It has no assistant and is held in both halls.",
+        "Asafo ɔ Mi Hiami Níhi (Local Needs) goes only to elders. Any active elder can take it, with no privilege to tick.",
+        "A student's calendar entry shows who they are paired with, for example \"Making Disciples, with Esi Mensah\".",
+        "In Edit a week, the date list shows only your meeting day, from this month on. Pick \"Another day…\" for a meeting that moved.",
+        "Settings can now mark the Memorial. On a weekday, that week has no midweek meeting. On a weekend, nothing changes here.",
+        "Data older than a year, and change-log entries older than six months, are cleared each day so the database stays small.",
+        "Tabs and switches you can press are in the accent colour, and the accent is a softer violet like the JW Library app.",
+      ],
+    },
+  },
+  {
     id: 4, date: "2026-12-14",
     en: {
       title: "Fairer parts, Print and Send, and parts by elders, servants, brothers and sisters",

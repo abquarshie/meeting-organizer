@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 import unicodedata
 
 from constants import (
+    APPOINTED_ROLES,
     ASSISTANT_ROLES,
     AUX_HALL,
     AVAILABLE,
@@ -59,7 +60,8 @@ DANGME_ROLE_WORDS = [
     ("ngmami ɔ mi junehi", "Spiritual Gems"),
     ("je ní sɛɛmi sisi", "Initial Presentation"),       # Moo Je Ní Sɛɛmi Sisi: starting a conversation
     ("kpale ya slaa", "Initial Presentation"),          # following up
-    ("mɛni o ma de", "Initial Presentation"),           # What Will You Say?
+    ("mɛni o ma de", "What Would You Say"),             # Mɛni O Ma De? (elders, servants)
+    ("hiami ní", "Local Needs"),                        # Asafo ɔ Mi Hiami Níhi (elders)
     ("pee nihi kaseli", "Making Disciples"),
     ("tsɔɔ níhi nɛ o heɔ yeɔ mi", "Explaining Beliefs"),
 ]
@@ -70,9 +72,9 @@ DANGME_TALK = "munyu tumi"
 # English words infer_role() keys on, kept beside the Dangme list so a caller can
 # ask whether a title actually named a part type or merely fell through.
 EN_ROLE_WORDS = (
-    "chairman", "prayer", "reader", "bible study",
+    "chairman", "local needs", "prayer", "reader", "bible study",
     "conductor", "bible reading", "gems", "treasures", "living", "disciple",
-    "explaining", "belief", "presentation", "conversation", "following up", "talk",
+    "explaining", "belief", "what would you say", "presentation", "conversation", "following up", "talk",
 )
 
 
@@ -95,6 +97,8 @@ def infer_role(title, section=None):
         return "Student Talk"
     if "chairman" in t:
         return "Chairman"
+    if "local needs" in t:
+        return "Local Needs"
     if "prayer" in t:
         return "Prayer"
     if "reader" in t:
@@ -111,6 +115,8 @@ def infer_role(title, section=None):
         return "Living Part"
     if "disciple" in t:
         return "Making Disciples"
+    if "what would you say" in t:
+        return "What Would You Say"
     if "explaining" in t or "belief" in t:
         return "Explaining Beliefs"
     if "presentation" in t or "conversation" in t or "following up" in t:
@@ -127,7 +133,7 @@ def default_section(role, meeting_type=MIDWEEK):
         return "Opening"
     if role in ("Treasures Talk", "Spiritual Gems", "Bible Reading"):
         return "Treasures"
-    if role in STUDENT_ROLES:
+    if role in STUDENT_ROLES or role in APPOINTED_ROLES:
         return "Ministry"
     return "Living"
 
@@ -268,7 +274,7 @@ def apply_aux(slots, aux_on):
         if s["role"] == "Chairman":
             out.append(make_slot("Auxiliary Classroom Counselor",
                                  "Aux Classroom Counselor", s["section"]))
-        if s["student_part"]:
+        if s["student_part"] or s["role"] in APPOINTED_ROLES:   # held in both halls
             out.append(make_slot(s["title"], s["role"], s["section"],
                                  s["part_no"], s.get("minutes"), hall=AUX_HALL))
     return out

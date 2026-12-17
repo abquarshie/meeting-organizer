@@ -7,7 +7,8 @@ const ROLE: Record<string, string> = {
   "Spiritual Gems": "role.gems", "Bible Reading": "role.bible_reading", "Initial Presentation": "role.initial",
   "Making Disciples": "role.disciples", "Explaining Beliefs": "role.beliefs", "Student Talk": "role.student_talk",
   "Living Part": "role.living", "Bible Study Conductor": "role.cbs", "Reader": "role.reader",
-  "Aux Classroom Counselor": "role.aux_counselor",
+  "Aux Classroom Counselor": "role.aux_counselor", "What Would You Say": "role.what_would_you_say",
+  "Local Needs": "role.local_needs",
 };
 const SECTION: Record<string, string> = {
   Opening: "sec.opening", Treasures: "sec.treasures", Ministry: "sec.ministry", Living: "sec.living", Closing: "sec.closing",
@@ -27,8 +28,10 @@ const DAY: Record<string, string> = {
   Monday: "day.mon", Tuesday: "day.tue", Wednesday: "day.wed", Thursday: "day.thu", Friday: "day.fri",
   Saturday: "day.sat", Sunday: "day.sun",
 };
-const EVENT: Record<string, string> = { assembly: "ev.assembly", convention: "ev.convention" };
-const EVENT_WEEK: Record<string, string> = { assembly: "ev.assembly_week", convention: "ev.convention_week" };
+const EVENT: Record<string, string> = { assembly: "ev.assembly", convention: "ev.convention", memorial: "ev.memorial" };
+const EVENT_WEEK: Record<string, string> = {
+  assembly: "ev.assembly_week", convention: "ev.convention_week", memorial: "ev.memorial_week",
+};
 const LANGUAGE: Record<string, string> = { English: "lang.english", Dangme: "lang.dangme" };
 
 const look = (map: Record<string, string>) => (t: T, value: string | null | undefined): string =>

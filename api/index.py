@@ -194,7 +194,8 @@ def op_editor(q):
     special = db.event_label(meeting_date, "Dangme" if loc == "ada" else "English")
     if special:
         other = db.event_label(meeting_date, "English" if loc == "ada" else "Dangme")
-        return {**head, "event": special, "eventOther": other if other != special else ""}
+        return {**head, "event": special, "eventKind": db.event_for(meeting_date),
+                "eventOther": other if other != special else ""}
 
     schedules_df = db.get_schedules()
     saved_slots, saved_picks = db.load_schedule(meeting_date, MIDWEEK, schedules_df)
@@ -402,10 +403,11 @@ def op_week_preview(q):
 
 
 def op_mark_event(q):
-    if q.get("kind") not in ("assembly", "convention"):
+    if q.get("kind") not in ("assembly", "convention", "memorial"):
         raise Refused(ui("event.unknown", kind=q.get("kind")))
     cleared = db.mark_event_week(q["day"], q["kind"])
-    return {"message": ui("event.marked", kind=ui(f"ev.{q['kind']}"))
+    marked = ui("event.memorial_marked") if q["kind"] == "memorial" else ui("event.marked", kind=ui(f"ev.{q['kind']}"))
+    return {"message": marked
             + (ui("month.cleared", count=len(cleared)) if cleared else "")}
 
 
@@ -685,6 +687,10 @@ def handle(method, path, headers, body):
     st_shim.new_request()
     try:
         _ensure_schema()
+        try:
+            db.tidy_old_data()     # at most once a day; never in the way of the request
+        except Exception:
+            traceback.print_exc()
         payload = None
         if method == "POST" and op in JSON_OPS and op not in BODY_OPS:
             payload = json.loads((body or b"{}").decode("utf-8"))

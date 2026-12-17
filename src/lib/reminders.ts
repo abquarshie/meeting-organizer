@@ -28,6 +28,7 @@ export type ReminderWords = {
   thanks: string;
   calTitle: (name: string) => string;
   calAssisting: (name: string, part: string) => string;
+  calWith: (part: string, name: string) => string;
   calDescription: (meeting: string, congregation: string, part: string) => string;
   kingdomHall: string;
 };
@@ -120,7 +121,8 @@ export function calendar(r: Reminder | null, name: string, opts: { time: string;
     } else {
       lines.push(`DTSTART;VALUE=DATE:${day}`);
     }
-    const summary = d.assisting ? W.calAssisting(d.with ?? "", d.part) : d.part;
+    // both sides see who they are paired with without opening the event
+    const summary = d.assisting ? W.calAssisting(d.with ?? "", d.part) : d.with ? W.calWith(d.part, d.with) : d.part;
     lines.push(`SUMMARY:${esc(summary.trim())}`,
       `DESCRIPTION:${esc(W.calDescription(meeting, opts.congregation ? `, ${opts.congregation}` : "", dutyLine(d, W)))}`);
     lines.push(`LOCATION:${esc(W.kingdomHall)}`);

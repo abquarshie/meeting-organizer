@@ -19,7 +19,7 @@ export default async function SchedulePage({ searchParams }: {
   return (
     <>
       <PageHead title={t("title")} sub={t("sub")} />
-      <Editor key={date} date={date} />
+      <Editor key={date} date={date} dayOffset={meetingDayOffset(settings)} />
     </>
   );
 }

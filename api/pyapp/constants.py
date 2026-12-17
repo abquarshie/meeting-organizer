@@ -33,15 +33,32 @@ PRIVILEGES = [
     "Bible Study Conductor",
     "Reader",
     "Aux Classroom Counselor",
+    "What Would You Say",
 ]
+# The prayer sits outside the one-part-a-week rules (picking.py).
+PRAYER = "Prayer"
 # Each part (role) is taken by people holding the privilege of the same name,
 # so the two lists are one. Every part is for brothers only, apart from these.
-ROLES = PRIVILEGES
+# Parts only an elder or a ministerial servant (People page) may take, on top
+# of the ticked privilege. "What Would You Say" is the field-ministry
+# discussion (Dangme: "Mɛni O Ma De?"): no assistant, held in both halls.
+APPOINTMENTS = ["Elder", "Ministerial servant"]
+APPOINTED_ROLES = ("What Would You Say",)
+# Parts for elders only, with no privilege to tick: every active elder (People
+# page) may take them. "Local Needs" (Dangme: "Asafo ɔ Mi Hiami Níhi") is a
+# Living as Christians part.
+ELDER_ROLES = ("Local Needs",)
+# Roles recognised from a part's title, so a workbook or week saved before the
+# role existed picks it up.
+TITLED_ROLES = APPOINTED_ROLES + ELDER_ROLES
+ROLES = PRIVILEGES + list(ELDER_ROLES)
 SISTER_ROLES = {"Initial Presentation", "Making Disciples", "Explaining Beliefs"}
 # Weeks with no regular meetings. Each shows a label wherever the week
 # appears, in the language of the page or printout: TRANSLATIONS[language]["event_…"].
-EVENT_KINDS = ("assembly", "convention")
-EVENT_NAMES = {"assembly": "Circuit Assembly", "convention": "Convention"}
+# The Memorial is kept as one day, not a week: on a weekday it takes the place
+# of that week's midweek meeting; on a weekend the midweek meeting goes on.
+EVENT_KINDS = ("assembly", "convention", "memorial")
+EVENT_NAMES = {"assembly": "Circuit Assembly", "convention": "Convention", "memorial": "Memorial"}
 
 # Roles the app no longer schedules. Saved assignments and privileges naming
 # them are cleared at start-up (db.init_db), after a restore, and on undo.
@@ -61,7 +78,7 @@ PART_POINTS = {
     "Chairman": 3, "Treasures Talk": 3, "Living Part": 3, "Bible Study Conductor": 3,
     "Spiritual Gems": 2, "Bible Reading": 2, "Initial Presentation": 2, "Making Disciples": 2,
     "Explaining Beliefs": 2, "Student Talk": 2, "Reader": 2, "Aux Classroom Counselor": 2,
-    "Prayer": 1,
+    "What Would You Say": 2, "Local Needs": 3, "Prayer": 1,
 }
 ASSIST_POINTS = 1
 # The field-ministry parts a student takes turns through, so nobody (children
@@ -160,6 +177,7 @@ def _translations(language):
         "midweek_meeting": doc("mt.midweek", language),
         "event_assembly": doc("ev.assembly_week", language),
         "event_convention": doc("ev.convention_week", language),
+        "event_memorial": doc("ev.memorial_week", language),
     }
 
 

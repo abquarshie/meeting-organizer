@@ -9,7 +9,7 @@ import { Bar, Note } from "@/components/ui";
 import { useAct } from "@/components/useAct";
 import { CATEGORIES, MIDWEEK, SECTION_COLORS } from "@/lib/constants";
 import { dateWords } from "@/lib/dateWords";
-import { addDays, fmtDate } from "@/lib/dates";
+import { addDays, fmtDate, today, weekStart } from "@/lib/dates";
 import { categoryLabel, sectionLabel } from "@/lib/labels";
 
 type Slot = {
@@ -21,7 +21,7 @@ type Issue = { level: "error" | "warning"; slots: number[]; text: string };
 type Meta = Record<"heading" | "book" | "opening_song" | "middle_song" | "closing_song" | "aux_group", string>;
 type PersonInfo = { name: string; gender: string; family: string | null; active: boolean };
 type EditorData = {
-  weekLabel: string; relative: string; event: string | null; eventOther?: string;
+  weekLabel: string; relative: string; event: string | null; eventKind?: string | null; eventOther?: string;
   saved: boolean; slots: Slot[]; slotLabels: string[]; picks: Pick[]; meta: Meta; aux: boolean;
   workbook: null | {
     weeks: { label: string; dates: string }[]; matched: string | null; differs: boolean; use: boolean;
@@ -49,7 +49,10 @@ function sameFamily(people: Record<string, PersonInfo>, a: number | null, b: num
   return Boolean(fa) && fa === people[b]?.family;
 }
 
-export function Editor({ date }: { date: string }) {
+const OTHER = "other";
+
+/** dayOffset: the meeting's weekday (Settings → Meeting day), Monday = 0. */
+export function Editor({ date, dayOffset }: { date: string; dayOffset: number }) {
   const type = MIDWEEK;
   const t = useTranslations();
   const locale = useLocale();
@@ -69,6 +72,21 @@ export function Editor({ date }: { date: string }) {
   const touched = useRef(false); // picks changed since the last load: carry them over when the parts list changes
   const edited = useRef(false); // a part added or removed, or a time changed: keep this parts list across reloads
   const [adding, setAdding] = useState<null | { title: string; minutes: string }>(null);
+  // the meeting's own weekday from this month to a year ahead, plus the open date if it is off that day. Earlier
+  // weeks aren't scheduled any more (their parts still count toward fairness); one is still a step away with the
+  // arrows or "Another day…".
+  const [otherDay, setOtherDay] = useState(false);
+  const meetingDates = useMemo(() => {
+    const first = addDays(weekStart(date), dayOffset);
+    const from = `${today().slice(0, 7)}-01`;
+    const out: string[] = [];
+    for (let w = -26; w <= 52; w++) {
+      const d = addDays(first, w * 7);
+      if (d >= from) out.push(d);
+    }
+    if (!out.includes(date)) out.push(date);
+    return out.sort();
+  }, [date, dayOffset]);
 
   const go = (d: string) => {
     router.replace(`/schedule?${new URLSearchParams({ date: d, type }).toString()}`);
@@ -85,9 +103,10 @@ export function Editor({ date }: { date: string }) {
     }
     setData(r);
     setWhy({});
-    setPicks(p);
-    setMeta((m) => (carry && m ? { ...r.meta, ...m } : r.meta));
-    setIssues(r.issues);
+    // an assembly, convention or Memorial week comes back with its label only
+    setPicks(p ?? []);
+    setMeta((m) => (carry && m ? { ...r.meta, ...m } : r.meta ?? ({} as Meta)));
+    setIssues(r.issues ?? []);
   }, [date, type]);
 
   useEffect(() => { void load({}); }, [load]);
@@ -172,8 +191,19 @@ export function Editor({ date }: { date: string }) {
     <div className="card mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
       <div className="flex items-center gap-1.5">
         <button type="button" className="btn small" aria-label={t("sched.prev_week")} onClick={() => go(addDays(date, -7))}><Icon name="back" /></button>
-        <input className="input w-auto!" type="date" aria-label={t("sched.meeting_date")} value={date}
-          onChange={(e) => e.target.value && go(e.target.value)} />
+        {otherDay ? (
+          <input className="input w-auto!" type="date" aria-label={t("sched.meeting_date")} value={date}
+            onChange={(e) => e.target.value && go(e.target.value)} />
+        ) : (
+          // only the meeting's own day of the week (Settings → Meeting day); a moved meeting uses "Another day…"
+          <select className="input w-auto!" aria-label={t("sched.meeting_date")} value={date}
+            onChange={(e) => (e.target.value === OTHER ? setOtherDay(true) : go(e.target.value))}>
+            {meetingDates.map((d) => (
+              <option key={d} value={d}>{W.shortDays[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7]} {fmtDate(d, W)}</option>
+            ))}
+            <option value={OTHER}>{t("sched.another_day")}</option>
+          </select>
+        )}
         <button type="button" className="btn small" aria-label={t("sched.next_week")} onClick={() => go(addDays(date, 7))}><Icon name="chevron" /></button>
       </div>
       {data ? (
@@ -194,7 +224,7 @@ export function Editor({ date }: { date: string }) {
         <div className="card">
           <h2 className="mt-0 text-lg font-bold">{data.event}</h2>
           {data.eventOther ? <div className="text-sm text-muted">{t("sched.in_other_language", { language: t(locale === "ada" ? "lang.english" : "lang.dangme") })} {data.eventOther}</div> : null}
-          <p>{t("sched.event_week")}</p>
+          <p>{t(data.eventKind === "memorial" ? "sched.memorial_week" : "sched.event_week")}</p>
           <div className="caption">{t("sched.event_undo")}</div>
         </div>
       </>

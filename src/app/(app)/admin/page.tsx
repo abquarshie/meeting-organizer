@@ -5,7 +5,7 @@ import { AppLanguagePick, LanguagePick } from "@/components/LanguagePick";
 import { Icon } from "@/components/icons";
 import { PageHead, Tabs } from "@/components/ui";
 import { LANGUAGES } from "@/lib/constants";
-import { gapDays, getEvents, monthLimits, getSettings, setting, templateNames } from "@/lib/data";
+import { coVisits, gapDays, getEvents, monthLimits, getSettings, setting, templateNames } from "@/lib/data";
 import { dateWords } from "@/lib/dateWords";
 import { weekLabel } from "@/lib/dates";
 import { prisma } from "@/lib/db";
@@ -35,6 +35,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         useAux={setting(settings, "use_aux", "1") === "1"} convert={setting(settings, "letter_convert", "0") === "1"}
         midweek={setting(settings, "midweek_day", "Wednesday")} gap={gapDays(settings)} limits={monthLimits(settings)}
         events={events.map((e) => ({ id: e.id, text: `${weekLabel(e.start, W)} — ${eventWeekLabel(t, e.kind)}` }))}
+        visits={coVisits(settings).map((v) => ({ monday: v.monday, text: `${weekLabel(v.monday, W)} — ${t("event.co_listed", { name: v.name })}` }))}
         words={words} locale={locale} />
     );
   } else if (tab === "log") {

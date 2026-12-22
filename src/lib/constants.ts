@@ -36,6 +36,9 @@ export const SECTION_COLORS: Record<string, string> = {
 // The Memorial is one day: on a weekday it takes the place of that week's midweek meeting; on a weekend the midweek
 // meeting goes on as usual (db.event_for).
 export const EVENT_KINDS = ["assembly", "convention", "memorial"] as const;
+// The circuit overseer's visit: kept in settings as "co_visit:<Monday>" (db.co_visit), not with the weeks that have no meeting
+export const CO_VISIT = "co_visit";
+export const CO_ROLES = ["Circuit Overseer Talk"];
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 export const SAME_ROLE_GAP_DAYS = 10;

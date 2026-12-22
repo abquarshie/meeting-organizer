@@ -7,6 +7,17 @@ export type News = { id: number; date: string; en: NewsText; ada?: NewsText };
 
 export const NEWS: News[] = [
   {
+    id: 7, date: "2026-12-22",
+    en: {
+      title: "The circuit overseer's visit",
+      items: [
+        "Under Settings → Assemblies, conventions, the Memorial & the circuit overseer, pick Circuit overseer, then type his name and the title of his talk.",
+        "That week's meeting goes on, with no auxiliary classroom, and his talk replaces the Congregation Bible Study and its reader.",
+        "His name and talk print on the schedule sheet, the S-140 and the weekly card. You can change them in Edit a week.",
+      ],
+    },
+  },
+  {
     id: 6, date: "2026-12-17",
     en: {
       title: "Parts a month, and a search box when assigning",

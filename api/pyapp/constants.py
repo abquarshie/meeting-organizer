@@ -59,6 +59,12 @@ SISTER_ROLES = {"Initial Presentation", "Making Disciples", "Explaining Beliefs"
 # of that week's midweek meeting; on a weekend the midweek meeting goes on.
 EVENT_KINDS = ("assembly", "convention", "memorial")
 EVENT_NAMES = {"assembly": "Circuit Assembly", "convention": "Convention", "memorial": "Memorial"}
+# The circuit overseer's visit: the meeting goes on, with no auxiliary
+# classroom, and his talk takes the place of the Congregation Bible Study and
+# its reader. His name is typed, not picked; the slot's title is his talk's.
+CO_TALK = "Circuit Overseer Talk"
+CO_ROLES = (CO_TALK,)
+CO_TALK_MINUTES = 30
 
 # Roles the app no longer schedules. Saved assignments and privileges naming
 # them are cleared at start-up (db.init_db), after a restore, and on undo.
@@ -131,6 +137,7 @@ def _role_labels(language):
     return {
         "Prayer": w("prayer"), "Chairman": w("chairman"), "Bible Study Conductor": w("conductor"),
         "Reader": w("reader"), "Aux Classroom Counselor": w("aux_counselor"),
+        "Circuit Overseer Talk": doc("ev.co", language),
     }
 
 
@@ -178,6 +185,8 @@ def _translations(language):
         "event_assembly": doc("ev.assembly_week", language),
         "event_convention": doc("ev.convention_week", language),
         "event_memorial": doc("ev.memorial_week", language),
+        "co": doc("ev.co", language),
+        "co_talk": doc("ev.co_talk", language),
     }
 
 

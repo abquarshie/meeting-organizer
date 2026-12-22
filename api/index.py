@@ -44,11 +44,11 @@ import pandas as pd  # noqa: E402
 
 from backup import backup_bytes, import_all  # noqa: E402
 from card_image import person_card_spec, render_card, week_card_spec  # noqa: E402
-from constants import LANGUAGES, MAIN_HALL, MIDWEEK, PRAYER, SISTER_ROLES, TRANSLATIONS  # noqa: E402
+from constants import CO_ROLES, LANGUAGES, MAIN_HALL, MIDWEEK, PRAYER, SISTER_ROLES, TRANSLATIONS  # noqa: E402
 import db  # noqa: E402
 from i18n import app_locale, part_title, t as _t, ui  # noqa: E402
 import psycopg  # noqa: E402
-from parts import build_midweek_slots, default_midweek_parts  # noqa: E402
+from parts import apply_co_week, build_midweek_slots, default_midweek_parts  # noqa: E402
 from picking import (assignment_issues, create_week, eligible_ids,  # noqa: E402
                      ordered_options, person_label_factory, suggest_assignments)
 from s140 import S140Error, check_s140_template, fill_s140  # noqa: E402
@@ -144,8 +144,10 @@ def _clean_slot(raw):
 
 
 def _picks_dict(slots, picks):
-    """{index: (person, assistant)} for the slots on the page."""
-    return {i: (_int(p.get("sid")), _int(p.get("aid"))) for i, (_, p) in enumerate(zip(slots, picks))}
+    """{index: (person, assistant)} for the slots on the page; the circuit
+    overseer's talk is his, so it is left out."""
+    return {i: (_int(p.get("sid")), _int(p.get("aid"))) for i, (s, p) in enumerate(zip(slots, picks))
+            if s["role"] not in CO_ROLES}
 
 
 def _context(meeting_date, students):
@@ -247,13 +249,21 @@ def op_editor(q):
         aux_on = bool(q["aux"])
     else:
         aux_on = bool(meta.get("aux")) if meta.get("aux") is not None else aux_default
+    # the circuit overseer's visit: no classroom; his talk in the Bible study's place
+    co = db.co_visit(meeting_date)
+    if co:
+        aux_on = False
     slots = apply_aux(slots, aux_on)
+    if co:
+        slots = apply_co_week(slots, co)
 
     # what is saved for each slot, matched by part number/role and hall
     picks = []
     for slot in slots:
         sid, aid = saved_picks.get(slot_match_key(slot), (None, None))
         picks.append({"sid": sid, "aid": aid})
+        if co and slot["role"] in CO_ROLES:
+            picks[-1]["name"] = co["name"]       # typed, not picked
 
     away, suspended = _context(meeting_date, students)
     blocked = away | suspended
@@ -309,6 +319,8 @@ def op_editor(q):
     labels = []
     for slot in slots:
         text = slot_label(slot, locale=loc)
+        if slot["role"] in CO_ROLES:         # "8. Circuit Overseer's Talk", his title typed below
+            text = (f"{slot['part_no']}. " if slot.get("part_no") else "") + _t("ev.co_talk", loc)
         if aux_on and slot["student_part"] and slot["hall"] == MAIN_HALL:
             text += " · " + _t("hall.main", loc)
         labels.append(text)
@@ -316,7 +328,7 @@ def op_editor(q):
     issues = assignment_issues(slots, _picks_dict(slots, picks), students,
                                meeting_date, MIDWEEK, suspended, loc)
     return {
-        **head, "event": None, "saved": bool(saved_slots), "slots": slots, "slotLabels": labels,
+        **head, "event": None, "co": co, "saved": bool(saved_slots), "slots": slots, "slotLabels": labels,
         "picks": picks, "meta": {k: meta.get(k) for k in (
             "heading", "book", "opening_song", "middle_song", "closing_song", "aux_group")},
         "workbook": workbook_info, "aux": aux_on,
@@ -358,6 +370,9 @@ def op_save(q):
     picks = {}
     for i, (slot, p) in enumerate(zip(slots, q["picks"])):
         picks[i] = (_int(p.get("sid")), _int(p.get("aid")) if slot["needs_assistant"] else None)
+        if slot["role"] in CO_ROLES:
+            picks[i] = (None, None)
+            picks[i + 10000] = nfc(str(p.get("name") or "").strip())
     issues = assignment_issues(slots, picks, students, meeting_date, MIDWEEK,
                                _context(meeting_date, students)[1])
     errors = [x["text"] for x in issues if x["level"] == "error"]
@@ -370,6 +385,11 @@ def op_save(q):
     if not meta["aux"]:
         meta["aux_group"] = ""
     names = dict(zip(students["id"], students["name"]))
+    if db.co_visit(meeting_date):
+        meta["aux"], meta["aux_group"] = False, ""
+        for i, slot in enumerate(slots):      # a title or name changed here is kept for the visit too
+            if slot["role"] in CO_ROLES:
+                db.update_co_visit(meeting_date, first=slot["title"], name=picks.get(i + 10000))
     try:
         db.save_schedule(meeting_date, MIDWEEK, slots, picks, meta, names)
     except ValueError as exc:
@@ -417,6 +437,12 @@ def op_week_preview(q):
 
 
 def op_mark_event(q):
+    if q.get("kind") == "co_visit":
+        try:
+            db.mark_co_visit(q["day"], q.get("co") or {})
+        except ValueError as exc:
+            raise Refused(str(exc))
+        return {"message": ui("event.co_marked")}
     if q.get("kind") not in ("assembly", "convention", "memorial"):
         raise Refused(ui("event.unknown", kind=q.get("kind")))
     cleared = db.mark_event_week(q["day"], q["kind"])

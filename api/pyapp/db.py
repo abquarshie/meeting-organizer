@@ -767,7 +767,7 @@ def save_schedule(meeting_date, meeting_type, slots, picks, meta, names):
             str(meeting_date), meeting_type, part_no, slot["title"],
             minutes, slot["section"], slot["role"],
             int(slot["student_part"]), int(slot["needs_assistant"]),
-            sid, names.get(sid), aid, names.get(aid), order,
+            sid, picks.get(order + 10000) or names.get(sid), aid, names.get(aid), order,
             slot.get("hall") or MAIN_HALL,
         ))
     with get_conn() as conn:
@@ -1382,6 +1382,66 @@ def mark_memorial(day):
     return cleared
 
 
+# The circuit overseer's visits, one setting per week: "co_visit:<Monday>"
+# holding his name and his talk's title. The meeting goes on, so the visit is
+# kept apart from the weeks that have none.
+CO_KEY = "co_visit:"
+CO_FIELDS = ("name", "first")
+
+
+def _co_record(value):
+    try:
+        raw = json.loads(value or "{}")
+    except ValueError:
+        raw = {}
+    raw = raw if isinstance(raw, dict) else {}
+    return {k: str(raw.get(k) or "").strip() for k in CO_FIELDS}
+
+
+def co_visit(meeting_date):
+    """The circuit overseer's visit in this date's week, as {name, first}; else None."""
+    value = get_setting(CO_KEY + week_start(meeting_date).isoformat(), "")
+    return _co_record(value) if value else None
+
+
+def co_visits():
+    """[(Monday, record)] for every marked visit, soonest first."""
+    return sorted((k[len(CO_KEY):], _co_record(v)) for k, v in _all_settings(schema()).items()
+                  if k.startswith(CO_KEY) and v)
+
+
+def mark_co_visit(day, details):
+    """Mark the week holding this day as the circuit overseer's visit. Nothing
+    is cleared: the meeting goes on, changed as parts.apply_co_week says."""
+    monday = week_start(day)
+    record = {k: nfc(str((details or {}).get(k) or "").strip()) for k in CO_FIELDS}
+    if not record["name"]:
+        raise ValueError(ui("event.co_need_name"))
+    set_setting(CO_KEY + monday.isoformat(), json.dumps(record, ensure_ascii=False))
+    log_change(ui("event.co_marked"), f"{monday}: {record['name']}")
+    return record
+
+
+def update_co_visit(meeting_date, **changes):
+    """Change some of a marked visit's details (changed while editing the
+    week); does nothing if the week isn't marked."""
+    record = co_visit(meeting_date)
+    if record is None:
+        return None
+    new = {**record, **{k: nfc(str(v or "").strip()) for k, v in changes.items()
+                        if k in CO_FIELDS and v is not None}}
+    if new != record and new["name"]:
+        set_setting(CO_KEY + week_start(meeting_date).isoformat(), json.dumps(new, ensure_ascii=False))
+    return new
+
+
+def remove_co_visit(monday):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM settings WHERE key = ?", (CO_KEY + week_start(monday).isoformat(),))
+    _forget_settings()
+    log_change(ui("event.co_removed"), f"{week_start(monday)}")
+
+
 def delete_no_meeting_period(period_id):
     with get_conn() as conn:
         conn.execute("DELETE FROM no_meeting_periods WHERE id = ?", (period_id,))
@@ -1433,12 +1493,14 @@ def tidy_old_data(today=None):
         ("meeting details", "DELETE FROM meetings WHERE meeting_date < ?", meet_cut),
         ("undo history", "DELETE FROM snapshots WHERE meeting_date < ?", meet_cut),
         ("event marks", "DELETE FROM no_meeting_periods WHERE end_date < ?", meet_cut),
+        ("circuit overseer visits", "DELETE FROM settings WHERE key > ? AND key < ?",
+         (CO_KEY, CO_KEY + meet_cut)),
         ("away dates", "DELETE FROM unavailable WHERE meeting_date < ?", now),
     ]
     out = {}
     with get_conn() as conn:
         for name, sql, cut in steps:
-            n = conn.execute(sql, (cut,)).rowcount or 0
+            n = conn.execute(sql, cut if isinstance(cut, tuple) else (cut,)).rowcount or 0
             if n > 0:
                 out[name] = n
     set_setting("last_tidy", now)

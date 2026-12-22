@@ -181,6 +181,20 @@ export async function getSettings(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.key, r.value ?? ""]));
 }
 
+export type CoVisit = { monday: string; name: string; first: string };
+
+/** As db.co_visits: the circuit overseer's visits, soonest first. */
+export function coVisits(settings: Map<string, string>): CoVisit[] {
+  const out: CoVisit[] = [];
+  for (const [k, v] of settings) {
+    if (!k.startsWith("co_visit:") || !v) continue;
+    let raw: Record<string, unknown> = {};
+    try { raw = JSON.parse(v) ?? {}; } catch { /* a damaged record still lists, to be removed */ }
+    out.push({ monday: k.slice("co_visit:".length), name: String(raw.name ?? "").trim(), first: String(raw.first ?? "").trim() });
+  }
+  return out.sort((a, b) => a.monday.localeCompare(b.monday));
+}
+
 export function setting(settings: Map<string, string>, k: string, fallback = ""): string {
   const v = settings.get(k);
   return v === undefined ? fallback : v;

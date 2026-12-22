@@ -190,3 +190,47 @@ def test_a_living_part_is_added_for_one_week_and_its_time_changed(call, people):
     assert editor["picks"][i]["sid"] == picks[i]["sid"]
     status, _, text, _ = call("message_text", week="2026-11-04", lang="English")
     assert "Local Needs" in text["text"]
+
+
+def test_the_circuit_overseers_week(call, core, people):
+    """His visit: the meeting goes on, with no auxiliary classroom and his
+    talk in the Bible study's place. His name and title can be changed."""
+    status, _, out, _ = call("mark_event", "POST", {"day": "2026-11-26", "kind": "co_visit", "co": {"name": ""}})
+    assert status == 400
+    status, _, out, _ = call("mark_event", "POST", {"day": "2026-11-26", "kind": "co_visit",
+                                                    "co": {"name": "Bro. Mensah", "first": "Keep Walking"}})
+    assert status == 200, out
+    assert core.co_visit("2026-11-23") == {"name": "Bro. Mensah", "first": "Keep Walking"}
+    assert core.event_for("2026-11-25") is None
+
+    editor = call("editor", "POST", {"date": "2026-11-25", "aux": True})[2]
+    assert editor["event"] is None and editor["co"]["name"] == "Bro. Mensah" and editor["aux"] is False
+    roles = [s["role"] for s in editor["slots"]]
+    assert "Bible Study Conductor" not in roles and "Reader" not in roles
+    assert {s["hall"] for s in editor["slots"]} == {"main_hall"}
+    i = roles.index(core.CO_TALK)
+    assert editor["slots"][i]["title"] == "Keep Walking" and editor["slots"][i]["minutes"] == 30
+    assert editor["picks"][i]["name"] == "Bro. Mensah"
+
+    picks = _suggest(call, editor, "2026-11-25")
+    assert picks[i]["sid"] is None                  # Suggest leaves his talk alone
+    picks[i]["name"] = "Bro. K. Mensah"
+    slots = [dict(s) for s in editor["slots"]]
+    slots[i]["title"] = "Keep Walking With God"
+    status, _, out, _ = call("save", "POST", {"date": "2026-11-25", "slots": slots, "picks": picks,
+                                              "aux": False, "meta": {}})
+    assert status == 200, out
+    assert core.co_visit("2026-11-25") == {"name": "Bro. K. Mensah", "first": "Keep Walking With God"}
+    rows = core.get_schedules()
+    talk = rows[(rows["meeting_date"] == "2026-11-25") & (rows["role"] == core.CO_TALK)].iloc[0]
+    assert talk["person"] == "Bro. K. Mensah"
+
+    data, skipped = core.build_s140_data([("2026-11-25", core.MIDWEEK)], rows, "Cong")
+    assert not skipped and data["weeks"][0]["cbs"]["name"] == "Bro. K. Mensah"
+    text = call("message_text", week="2026-11-25", lang="English")[2]["text"]
+    assert "Circuit Overseer's Talk — “Keep Walking With God” (30 min): Bro. K. Mensah" in text
+    status, ctype, pdf, _ = call("sheet", meetings="2026-11-25|Midweek Meeting", lang="Dangme")
+    assert status == 200 and pdf.startswith(b"%PDF")
+
+    core.remove_co_visit("2026-11-25")
+    assert core.co_visit("2026-11-25") is None

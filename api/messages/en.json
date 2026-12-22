@@ -156,7 +156,18 @@
     "mark_memorial": "Mark the Memorial",
     "marked": "{kind} week marked",
     "memorial_marked": "Memorial marked",
-    "unknown": "Unknown kind of week: {kind}"
+    "unknown": "Unknown kind of week: {kind}",
+    "co_button": "Circuit overseer",
+    "co_help": "The midweek meeting goes on, changed: no auxiliary classroom, and his talk replaces the Congregation Bible Study and its reader. You can change the name and title later in Edit a week.",
+    "co_name": "His name",
+    "co_name_hint": "e.g. Bro. Mensah",
+    "co_talk": "His talk (replaces the Bible study)",
+    "co_saved": "Already saved that week: {meetings}. Open it in Edit a week and save again to put his talk in.",
+    "mark_co": "Mark the circuit overseer's visit",
+    "co_marked": "Circuit overseer's visit marked",
+    "co_removed": "Circuit overseer's visit removed",
+    "co_need_name": "Type the circuit overseer's name.",
+    "co_listed": "Circuit overseer's visit · {name}"
   },
   "sched": {
     "title": "Edit a week",
@@ -166,6 +177,9 @@
     "month_count": "{count} of {limit} in {month}",
     "month_full": "full",
     "search": "Search…",
+    "co_pill": "Circuit overseer's visit: {name}, no auxiliary classroom",
+    "co_name": "His name",
+    "co_title": "Title of his talk",
     "no_match": "No one matches",
     "in_other_language": "In {language}:",
     "event_week": "This week is marked as an assembly or convention week, so there is no midweek meeting to schedule.",
@@ -584,8 +598,8 @@
     "month_others": "Everyone else",
     "month_range": "Use a number from 1 to 10.",
     "month_saved": "Parts a month changed",
-    "events": "Assemblies, conventions & the Memorial",
-    "events_hint": "A week with a circuit assembly or a convention has no midweek meeting, nor does a week when the Memorial falls on a weekday. Marked here, it shows its own label everywhere that week appears, and is never offered as a schedule to create.",
+    "events": "Assemblies, conventions, the Memorial & the circuit overseer",
+    "events_hint": "A week with a circuit assembly or a convention has no midweek meeting, nor does a week when the Memorial falls on a weekday. Marked here, it shows its own label everywhere that week appears, and is never offered as a schedule to create. In the circuit overseer's week the meeting goes on, with his talk in place of the Bible study and no auxiliary classroom.",
     "log_empty": "No changes recorded yet.",
     "col_when": "When",
     "col_what": "What",
@@ -752,7 +766,10 @@
     "memorial": "Memorial",
     "assembly_week": "Assembly Week",
     "convention_week": "Convention Week",
-    "memorial_week": "Memorial Week"
+    "memorial_week": "Memorial Week",
+    "co_visit": "Circuit Overseer's Visit",
+    "co": "Circuit Overseer",
+    "co_talk": "Circuit Overseer's Talk"
   },
   "doc": {
     "midweek_title": "Midweek Meeting",

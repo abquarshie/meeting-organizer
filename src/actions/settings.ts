@@ -75,6 +75,16 @@ export async function saveMonthLimits(appointed: number, others: number) {
   });
 }
 
+export async function removeCoVisit(monday: string) {
+  return attempt(async () => {
+    const t = await getTranslations();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(monday)) throw new Refusal(t("common.removed"));
+    await prisma.settings.deleteMany({ where: { key: `co_visit:${monday}` } });
+    await logChange(t("event.co_removed"), monday);
+    return ok(t("common.removed"));
+  });
+}
+
 export async function removeEventWeek(id: number) {
   return attempt(async () => {
     const t = await getTranslations();

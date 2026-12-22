@@ -28,6 +28,7 @@ import streamlit as st
 from constants import (
     APP_DIR,
     AUX_HALL,
+    CO_TALK,
     HALLS,
     MAIN_HALL,
     MIDWEEK,
@@ -528,7 +529,7 @@ def build_s140_data(meetings, schedules_df, congregation, months=None, language=
                 week[key] = item["name"]
             elif role == "Reader":
                 reader = item["name"]
-            elif role == "Bible Study Conductor":
+            elif role in ("Bible Study Conductor", CO_TALK):   # his talk, in the study's place
                 week["cbs"] = item
             elif section == "Treasures":
                 week["treasures"].append(item)
@@ -584,6 +585,8 @@ def _part_title(r, language="English"):
     """How a schedule row's part reads in a message: "5. Making Disciples (4 min)", "Chairman"."""
     locale = locale_for(language)
     title = part_title(clean_value(r.part_name) or clean_value(r.role), locale)
+    if r.role == CO_TALK:                    # the circuit overseer's: say whose talk it is
+        title = f"{_t('ev.co_talk', locale)} \u2014 \u201c{title}\u201d"
     minutes = int(r.minutes) if pd.notna(r.minutes) else None
     if minutes and not _has_minutes(title):
         title += " " + _t("part.minutes", locale, count=minutes)

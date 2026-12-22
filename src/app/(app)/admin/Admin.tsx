@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { removeEventWeek, removeTemplate, saveMeetingDay, saveMonthLimits, savePrinting, saveRotation } from "@/actions/settings";
+import { removeCoVisit, removeEventWeek, removeTemplate, saveMeetingDay, saveMonthLimits, savePrinting, saveRotation } from "@/actions/settings";
 import { Icon } from "@/components/icons";
 import { MarkEventWeek, type EventWords } from "@/components/MarkEventWeek";
 import { download, pyUpload } from "@/components/py";
@@ -102,10 +102,10 @@ export function Backup() {
   );
 }
 
-export function Settings({ congregation, ownerName, useAux, convert, midweek, gap, limits, events, words, locale }: {
+export function Settings({ congregation, ownerName, useAux, convert, midweek, gap, limits, events, visits, words, locale }: {
   congregation: string; ownerName: string; useAux: boolean; convert: boolean; midweek: string; gap: number;
   limits: [number, number];
-  events: { id: number; text: string }[]; words: EventWords; locale: string;
+  events: { id: number; text: string }[]; visits: { monday: string; text: string }[]; words: EventWords; locale: string;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -155,14 +155,20 @@ export function Settings({ congregation, ownerName, useAux, convert, midweek, ga
         </div>
         <button className="btn w-fit" disabled={busy}>{t("common.save")}</button>
       </form>
-      <details className="card" open={events.length > 0}>
-        <summary>{t("admin.events")}{events.length ? ` (${events.length})` : ""}</summary>
+      <details className="card" open={events.length + visits.length > 0}>
+        <summary>{t("admin.events")}{events.length + visits.length ? ` (${events.length + visits.length})` : ""}</summary>
         <div className="grid gap-3">
           <div className="caption mt-0">{t("admin.events_hint")}</div>
           {events.map((e) => (
             <div key={e.id} className="flex items-center gap-3 text-sm">
               <span className="flex-1">{e.text}</span>
               <button type="button" className="btn small" disabled={busy} onClick={() => act(() => removeEventWeek(e.id))}>{t("common.remove")}</button>
+            </div>
+          ))}
+          {visits.map((v) => (
+            <div key={v.monday} className="flex items-center gap-3 text-sm">
+              <span className="flex-1">{v.text}</span>
+              <button type="button" className="btn small" disabled={busy} onClick={() => act(() => removeCoVisit(v.monday))}>{t("common.remove")}</button>
             </div>
           ))}
           <MarkEventWeek words={words} locale={locale} />

@@ -156,7 +156,18 @@
     "mark_memorial": "",
     "marked": "",
     "memorial_marked": "",
-    "unknown": ""
+    "unknown": "",
+    "co_button": "",
+    "co_help": "",
+    "co_name": "",
+    "co_name_hint": "",
+    "co_talk": "",
+    "co_saved": "",
+    "mark_co": "",
+    "co_marked": "",
+    "co_removed": "",
+    "co_need_name": "",
+    "co_listed": ""
   },
   "sched": {
     "title": "",
@@ -166,6 +177,9 @@
     "month_count": "",
     "month_full": "",
     "search": "",
+    "co_pill": "",
+    "co_name": "",
+    "co_title": "",
     "no_match": "",
     "in_other_language": "",
     "event_week": "",
@@ -752,7 +766,10 @@
     "memorial": "",
     "assembly_week": "",
     "convention_week": "",
-    "memorial_week": ""
+    "memorial_week": "",
+    "co_visit": "",
+    "co": "",
+    "co_talk": ""
   },
   "doc": {
     "midweek_title": "Otsi ɔ Mi Kpe He Blɔ Nya Tomi",

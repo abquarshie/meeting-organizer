@@ -8,7 +8,7 @@ import { py } from "@/components/py";
 import { Confirm } from "@/components/Sheet";
 import { Bar, Note } from "@/components/ui";
 import { useAct } from "@/components/useAct";
-import { CATEGORIES, MIDWEEK, SECTION_COLORS } from "@/lib/constants";
+import { CO_ROLES, CATEGORIES, MIDWEEK, SECTION_COLORS } from "@/lib/constants";
 import { dateWords } from "@/lib/dateWords";
 import { addDays, fmtDate, today, weekStart } from "@/lib/dates";
 import { categoryLabel, sectionLabel } from "@/lib/labels";
@@ -17,12 +17,13 @@ type Slot = {
   hall: string; part_no: number | null; title: string; role: string; section: string;
   minutes: number | null; student_part: boolean; needs_assistant: boolean;
 };
-type Pick = { sid: number | null; aid: number | null };
+type Pick = { sid: number | null; aid: number | null; name?: string };
 type Issue = { level: "error" | "warning"; slots: number[]; text: string };
 type Meta = Record<"heading" | "book" | "opening_song" | "middle_song" | "closing_song" | "aux_group", string>;
 type PersonInfo = { name: string; gender: string; family: string | null; active: boolean };
 type EditorData = {
   weekLabel: string; relative: string; event: string | null; eventKind?: string | null; eventOther?: string;
+  co?: { name: string; first: string } | null;
   saved: boolean; slots: Slot[]; slotLabels: string[]; picks: Pick[]; meta: Meta; aux: boolean;
   workbook: null | {
     weeks: { label: string; dates: string }[]; matched: string | null; differs: boolean; use: boolean;
@@ -136,6 +137,13 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
     setData((d) => (d ? { ...d, slots: d.slots.map((s, j) => (j === i ? { ...s, minutes: n } : s)) } : d));
   };
 
+  // the circuit overseer's talk: its title is the slot's own
+  const setTitle = (i: number, title: string) => {
+    edited.current = true;
+    touched.current = true;
+    setData((d) => (d ? { ...d, slots: d.slots.map((s, j) => (j === i ? { ...s, title } : s)) } : d));
+  };
+
   const addPart = () => {
     if (!data || !adding) return;
     const title = adding.title.trim();
@@ -211,6 +219,7 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
           <b className="text-ink">{data.weekLabel}</b>{data.relative ? <span>{data.relative}</span> : null}
           {!data.event ? <span className={`pill ${data.saved ? "ok" : "neutral"}`}>{data.saved ? t("sched.badge_saved") : t("sched.badge_new")}</span> : null}
+          {data.co ? <span className="pill warn">{t("sched.co_pill", { name: data.co.name })}</span> : null}
         </div>
       ) : null}
     </div>
@@ -240,7 +249,8 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
   slots.forEach((s, i) => {
     const p = picks[i];
     needed += 1 + (s.needs_assistant ? 1 : 0);
-    filled += (p.sid !== null ? 1 : 0) + (s.needs_assistant && p.aid !== null ? 1 : 0);
+    filled += (CO_ROLES.includes(s.role) ? (p.name?.trim() ? 1 : 0) : p.sid !== null ? 1 : 0)
+      + (s.needs_assistant && p.aid !== null ? 1 : 0);
   });
   const errors = issues.filter((x) => x.level === "error");
   const warnings = issues.filter((x) => x.level === "warning");
@@ -283,6 +293,20 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
 
   const renderSlot = (i: number) => {
     const s = slots[i], p = picks[i], opt = options[i];
+    if (CO_ROLES.includes(s.role)) {
+      // his own talk: his name and the talk's title, typed (Settings fills them in when the visit is marked)
+      return (
+        <div className="slot" key={i}>
+          <div className="slot-title">{data.slotLabels[i]}{s.minutes ? ` (${s.minutes} min)` : ""}</div>
+          <div className="grid gap-2 sm:grid-cols-[2fr_3fr]">
+            <input className="input" placeholder={t("sched.co_name")} value={p.name ?? ""}
+              onChange={(e) => setPick(i, { name: e.target.value })} aria-label={t("sched.co_name")} />
+            <input className="input" placeholder={t("sched.co_title")} value={s.title}
+              onChange={(e) => setTitle(i, e.target.value)} aria-label={t("sched.co_title")} />
+          </div>
+        </div>
+      );
+    }
     const label = timed(s) ? (
       <span className="flex flex-wrap items-center gap-2">
         <span>{s.part_no}. {data.slotTitles[i] || s.title}</span>
@@ -421,7 +445,7 @@ export function Editor({ date, dayOffset }: { date: string; dayOffset: number })
 
         <details className="card">
           <summary>{data.aux ? t("sched.details_aux") : t("sched.details")}</summary>
-          <div className="mb-3 grid gap-3">
+          <div className={data.co ? "hidden" : "mb-3 grid gap-3"}>
             <label className="check">
               <input type="checkbox" checked={data.aux} onChange={(e) => change({ aux: e.target.checked })} />
               {t("sched.aux")}

@@ -1035,3 +1035,20 @@ def test_old_data_is_cleared_once_a_day(core, people):
     dates = set(core.get_schedules()["meeting_date"].astype(str))
     assert "2024-01-03" not in dates and "2026-11-04" in dates
     assert core.tidy_old_data("2026-12-17") == {}             # once a day
+
+
+def test_s140_keeps_the_classroom_name_for_what_would_you_say(core, people):
+    """Mɛni O Ma De? is held in both halls but isn't a student part: the
+    classroom's brother still goes in the S-140's Asa 2 column."""
+    core.add_student("Samuel Okine", "Brother", ["What Would You Say"])
+    names = dict(zip(core.get_students()["id"], core.get_students()["name"]))
+    ids = {v: k for k, v in names.items()}
+    parts = core.default_midweek_parts()
+    parts[5] = core.make_slot("Mɛni O Ma De?", "What Would You Say", "Ministry", 6, 5)
+    slots = core.apply_aux(core.build_midweek_slots(parts), True)
+    picks = {i: ((ids["Samuel Okine"] if s["hall"] != core.MAIN_HALL else people["Kofi Mensah"]), None)
+             for i, s in enumerate(slots) if s["role"] == "What Would You Say"}
+    core.save_schedule("2027-01-06", core.MIDWEEK, slots, picks, {"aux": True}, names)
+    data, _ = core.build_s140_data([("2027-01-06", core.MIDWEEK)], core.get_schedules(), "C")
+    item = next(m for m in data["weeks"][0]["ministry"] if m["title"] == "Mɛni O Ma De?")
+    assert (item["name"], item.get("name2")) == ("Kofi Mensah", "Samuel Okine")
